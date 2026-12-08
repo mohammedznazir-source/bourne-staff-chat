@@ -1,0 +1,83 @@
+rules_version = '2';
+// Bourne staff chat. Nobody can read or write anything until they have joined with the
+// code in the QR and the staff passcode (both kept in secret/invite, never in the app's public files).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function at(c, id) { return /databases/$(database)/documents/$(c)/$(id); }
+    function signedIn() { return request.auth != null; }
+    function member() { return signedIn() && exists(at('members', request.auth.uid)); }
+    function boss() { return member() && exists(at('managers', request.auth.uid)); }
+    function mine(id) { return signedIn() && request.auth.uid == id; }
+    function inc() { return request.resource.data; }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    function pin(v) { return v is string && v.matches('^[0-9]{6}$'); }
+    function str(v, lo, hi) { return v is string && v.size() >= lo && v.size() <= hi; }
+
+    // Public: only says whether the chat has been set up yet.
+    match /open/state {
+      allow get: if true;
+      allow create: if signedIn() && inc().keys().hasOnly(['ready']) && inc().ready == true
+        && getAfter(at('secret', 'invite')).data.by == request.auth.uid;
+    }
+    // The join code. Created once, by whoever sets the chat up; managers can change it.
+    match /secret/invite {
+      allow get: if member();
+      allow create: if signedIn() && inc().keys().hasOnly(['code', 'pass', 'by']) && str(inc().code, 12, 40) && pin(inc().pass)
+        && inc().by == request.auth.uid && existsAfter(at('open', 'state')) && existsAfter(at('managers', request.auth.uid));
+      allow update: if boss() && changed().hasOnly(['code', 'pass']) && str(inc().code, 12, 40) && pin(inc().pass);
+    }
+    match /managers/{id} {
+      allow get: if member();
+      allow list: if member();
+      allow create: if inc().keys().hasOnly(['at']) && inc().at is int
+        && (boss() || (mine(id) && !exists(at('secret', 'invite')) && getAfter(at('secret', 'invite')).data.by == id));
+      allow delete: if boss() && !mine(id);
+    }
+    match /members/{id} {
+      allow get: if mine(id) || member();
+      allow list: if member();
+      allow create: if mine(id) && inc().keys().hasOnly(['name', 'code', 'at']) && str(inc().name, 1, 30) && inc().at is int
+        && (exists(at('secret', 'invite'))
+          ? inc().code == get(at('secret', 'invite')).data.code && get(at('tries', id)).data.pass == get(at('secret', 'invite')).data.pass
+          : getAfter(at('secret', 'invite')).data.by == id && inc().code == getAfter(at('secret', 'invite')).data.code);
+      allow update: if member() && mine(id) && changed().hasOnly(['name']) && str(inc().name, 1, 30);
+      allow delete: if boss() && !mine(id);
+    }
+    // Passcode guesses: each one is counted before it is checked, 20 per person at most.
+    match /tries/{id} {
+      allow get: if mine(id);
+      allow create: if mine(id) && inc().keys().hasOnly(['n', 'pass']) && inc().n == 1 && pin(inc().pass);
+      allow update: if mine(id) && inc().keys().hasOnly(['n', 'pass']) && inc().n == resource.data.n + 1 && inc().n <= 20 && pin(inc().pass);
+    }
+    match /topics/{id} {
+      allow read: if member();
+      allow create: if member() && inc().keys().hasOnly(['title', 'kind', 'pin', 'by', 'at']) && inc().by == request.auth.uid
+        && str(inc().title, 1, 40) && str(inc().kind, 1, 10) && inc().at is int && inc().pin is bool && (inc().pin == false || boss());
+      allow update: if member() && (resource.data.by == request.auth.uid || boss()) && changed().hasOnly(['title', 'kind', 'pin'])
+        && str(inc().title, 1, 40) && str(inc().kind, 1, 10) && inc().pin is bool && (boss() || !changed().hasAny(['pin']));
+      allow delete: if member() && (resource.data.by == request.auth.uid || boss());
+    }
+    match /messages/{id} {
+      allow read: if member();
+      allow create: if member() && inc().keys().hasOnly(['topic', 'text', 'by', 'at', 'upd', 'reName', 'reText'])
+        && inc().by == request.auth.uid && str(inc().topic, 1, 60) && str(inc().text, 1, 2000)
+        && inc().at is int && inc().at <= request.time.toMillis() + 600000 && inc().upd == request.time
+        && str(inc().get('reName', ''), 0, 128) && str(inc().get('reText', ''), 0, 200);
+      // thumbs up: only your own; deleting: your own, or any if you are a manager
+      allow update: if member() && inc().upd == request.time && (
+        (changed().hasOnly(['likes', 'upd']) && inc().likes is map
+          && inc().likes.diff(resource.data.get('likes', {})).affectedKeys().hasOnly([request.auth.uid]))
+        || ((resource.data.by == request.auth.uid || boss())
+          && changed().hasOnly(['text', 'reText', 'likes', 'del', 'upd']) && inc().del == true && inc().text == ''));
+      allow delete: if boss();
+    }
+    match /config/chat {
+      allow get: if member();
+      allow write: if boss() && inc().keys().hasOnly(['cut']) && inc().cut is int;
+    }
+    match /reads/{id} {
+      allow get: if mine(id) && member();
+      allow create, update: if mine(id) && member() && inc().keys().hasOnly(['read']) && inc().read is map && inc().read.size() <= 300;
+    }
+  }
+}

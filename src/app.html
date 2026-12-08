@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bourne Staff Chat</title>
+<meta name="description" content="Bourne Pharmacy staff chat.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#8E1022">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bourne Chat"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<script>
+// iPhones keep the join code when the page is saved as it is, so they get no manifest; everyone else does
+if(!/iP(hone|ad|od)/.test(navigator.userAgent)&&!(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1)){const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.append(l)}
+</script>
+<style>
+/* VOICE everyday work app, quick to read at a counter
+   IDEA the staff leave app's sister: same grey ground, white cards, cherry gloss, floating dock and flapping logo
+   PICTURE the topic list and conversation; on Settings, the big QR tile
+   COLOUR #F2F2F7 ground, white cards, cherry #B3132B, plus the leave app's green, orange, teal and purple
+   TYPE the system face the leave app uses
+   LAYOUT phone: swipe Chat / Settings above a dock, topics slide in; 680px up: app column left, conversation right */
+:root{color-scheme:light dark;--bg:light-dark(#F2F2F7,#120C0E);--card:light-dark(#fff,#211719);--ink:light-dark(#1C1C1E,#F8F2F3);--mut:light-dark(#636368,#B3A7AA);--line:light-dark(#E2E2E8,#3A2B2F);--fill:light-dark(#E7E7ED,#2E2124);--red:#B3132B;--redink:light-dark(#B3132B,#FF8C9C);--gloss:linear-gradient(180deg,#ffffff24,#ffffff08 48%,#fff0 52%),linear-gradient(180deg,#A81F35 0%,#9E1127 55%,#7A0D1D 100%);--lift:0 1px 3px light-dark(#0000000f,#0006);--ios:cubic-bezier(.32,.72,0,1);--i-tile:url(%%TILE%%);--i-body:url(%%BODY%%);--i-wl:url(%%WL%%);--i-wr:url(%%WR%%)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;overscroll-behavior:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","Helvetica Neue",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--redink);outline-offset:2px}
+h1{margin:0;font-size:34px;font-weight:700;letter-spacing:-.6px;line-height:1.1}
+.k-chat{--c:light-dark(#B3132B,#FF8C9C);--t:light-dark(#F8E3E6,#45141F)}.k-horn{--c:light-dark(#A8520A,#FFB26B);--t:light-dark(#FBE9D8,#40260F)}.k-cal{--c:light-dark(#1D7A3A,#7FDB9B);--t:light-dark(#E3F3E8,#14331F)}.k-box{--c:light-dark(#0B6B79,#6FD3E0);--t:light-dark(#E0F1F3,#0E3136)}.k-cup{--c:light-dark(#7A3A9A,#D7A5F0);--t:light-dark(#F1E6F6,#331D3F)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#splash{display:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.logo{position:relative;display:block;width:var(--s);height:var(--s);perspective:700px;-webkit-mask:var(--i-tile) center/100% 100% no-repeat;mask:var(--i-tile) center/100% 100% no-repeat;flex:none}
+.logo i,.sg{position:absolute;inset:0;display:block;background-size:100% 100%}
+.logo .tile{background-image:var(--i-tile)}.emb{position:absolute;left:12.85%;top:18.4%;width:74.27%;height:68.9%;perspective:300px;transform-style:preserve-3d;transform-origin:50% 60%;opacity:.95}
+.emb .bd{background-image:var(--i-body)}.sg{transform-style:preserve-3d}
+.L i{background-image:var(--i-wl)}.R i{background-image:var(--i-wr)}
+.L{transform-origin:43% 19.7%}.L .n2{transform-origin:28.2% 14.5%}.L .n3{transform-origin:14.8% 13%}
+.R{transform-origin:57% 19.7%}.R .n2{transform-origin:71.8% 14.5%}.R .n3{transform-origin:85.2% 13%}
+.L{--d:to right}.R{--d:to left}
+.logo .m1{-webkit-mask:linear-gradient(var(--d),#0000 25%,#000 31%);mask:linear-gradient(var(--d),#0000 25%,#000 31%)}
+.logo .m2{-webkit-mask:linear-gradient(var(--d),#0000 12%,#000 18%,#000 25%,#0000 31%);mask:linear-gradient(var(--d),#0000 12%,#000 18%,#000 25%,#0000 31%)}
+.logo .m3{-webkit-mask:linear-gradient(var(--d),#000 12%,#0000 18%);mask:linear-gradient(var(--d),#000 12%,#0000 18%)}
+#splash{position:fixed;inset:0;z-index:50;display:grid;place-content:center;justify-items:center;gap:26px;color:#fff;background:radial-gradient(120% 70% at 50% 40%,#C8203A 0%,#9A0F26 38%,#5E0613 78%,#3E030C 100%);transition:opacity .4s,visibility 0s .4s}#splash.gone{opacity:0;visibility:hidden}
+#splash .logo{filter:none}#splash p{margin:0;font-size:32px;letter-spacing:-.5px}#splash p b{font-weight:700}#splash span.bar{width:200px;height:4px;border-radius:2px;background:#ffffff2e;overflow:hidden}
+#splash span.bar::after{content:"";display:block;height:100%;background:linear-gradient(90deg,#FFB3BE,#fff);transform-origin:0 50%;animation:bar 1.7s cubic-bezier(.45,0,.2,1) both}
+@keyframes bar{from{transform:scaleX(0)}}@keyframes out{to{opacity:0;visibility:hidden}}
+</style>
+<div id="splash" aria-hidden="true">
+<span class="logo" style="--s:132px"><i class="tile"></i><span class="emb"><i class="bd"></i><span class="sg L n1"><i class="m1"></i><span class="sg n2"><i class="m2"></i><span class="sg n3"><i class="m3"></i></span></span></span><span class="sg R n1"><i class="m1"></i><span class="sg n2"><i class="m2"></i><span class="sg n3"><i class="m3"></i></span></span></span></span></span>
+<p><b>Bourne</b> Pharmacy</p><span class="bar"></span>
+</div>
+
+<style>
+#app{position:relative;height:100%;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);overflow:clip}
+#left{position:relative;display:flex;flex-direction:column;height:100%;min-height:0;--p:0}
+.top{display:flex;align-items:center;gap:10px;width:100%;max-width:592px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 8px;flex:none}
+.top .logo{--s:calc(52px - 16px*var(--p))}
+.top .wm{flex:1;font-size:18px;letter-spacing:-.2px;white-space:nowrap}
+#live{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);white-space:nowrap}
+#live::before{content:"";width:8px;height:8px;border-radius:50%;background:#C7A23A}
+#live.ok{color:light-dark(#1D7A3A,#7FDB9B)}#live.ok::before{background:#34C759}#live.bad::before{background:#E0283F}
+#pages{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+#pages::-webkit-scrollbar{display:none}
+.page{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;padding:6px 16px calc(116px + env(safe-area-inset-bottom,0px))}
+.in{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:16px;font-weight:700;font-size:16px;white-space:nowrap}
+.pill.red{background:var(--gloss);color:#fff;box-shadow:inset 0 1px 0 #ffffff40,0 10px 20px -10px #8e1022a0}
+.pill.soft{background:var(--fill)}.pill:active{transform:scale(.97)}.pill:disabled{opacity:.5}
+.find{position:relative}.find svg{position:absolute;left:12px;top:12px;color:var(--mut)}
+.find input{width:100%;height:44px;border:0;border-radius:14px;background:var(--fill);padding:0 14px 0 40px;font-size:17px}
+.find input::placeholder,textarea::placeholder{color:var(--mut);opacity:1}
+#topics{display:flex;flex-direction:column;gap:8px}
+.tp{display:flex;align-items:center;gap:12px;width:100%;min-height:72px;padding:12px 14px;border-radius:18px;background:var(--card);text-align:left;box-shadow:var(--lift);transition:transform .2s var(--ios)}
+.tp:active{transform:scale(.985)}
+.ico{width:44px;height:44px;border-radius:50%;background:var(--t);color:var(--c);display:grid;place-items:center;flex:none}
+.tp .mid{flex:1;display:flex;flex-direction:column;gap:2px}
+.tp .l1{display:flex;align-items:baseline;gap:8px}.tp .l1 b{flex:1;font-size:17px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tp time{font-size:13px;color:var(--mut);white-space:nowrap}
+.tp .l2{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--mut)}.tp .l2 span:first-child{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tp.un .l2 span:first-child{color:var(--ink);font-weight:500}
+.bdg{min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:var(--red);color:#fff;font-size:13px;font-weight:700;line-height:22px;text-align:center;flex:none}
+.note{padding:26px 20px;border-radius:18px;background:var(--card);box-shadow:var(--lift);text-align:center;color:var(--mut)}.note b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}.note .pill{margin-top:16px}
+#dock{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));translate:-50% 0;width:min(340px,calc(100% - 24px));height:64px;padding:6px;border-radius:24px;display:grid;grid-template-columns:1fr 1fr;z-index:3;background:linear-gradient(180deg,light-dark(#fff,#33262a),light-dark(#faf0f3,#261b1e));border:1px solid light-dark(#fff,#49363b);box-shadow:0 24px 40px -16px light-dark(#5a14238c,#000),0 10px 18px -8px light-dark(#5a14234d,#000),0 3px 6px #0000001a}
+#dock::before{content:"";position:absolute;top:6px;bottom:6px;left:6px;width:calc(50% - 6px);border-radius:18px;background:var(--gloss);box-shadow:inset 0 1px 0 #ffffff40,0 6px 14px -6px #8e102273;transform:translateX(calc(100%*var(--p)))}
+#dock button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:18px;font-size:13px;font-weight:600;color:var(--mut);transition:color .2s}
+#dock button[aria-current]{color:#fff}
+#dock .bdg{position:absolute;top:3px;left:calc(50% + 10px);min-width:18px;height:18px;line-height:18px;padding:0 5px;font-size:13px}
+#dock button[aria-current] .bdg{background:#fff;color:var(--red)}
+</style>
+<div id="app" inert>
+<div id="left">
+<header class="top">
+<span class="logo" id="logo" role="img" aria-label="Bourne Pharmacy logo"><i class="tile"></i><span class="emb"><i class="bd"></i><span class="sg L n1"><i class="m1"></i><span class="sg n2"><i class="m2"></i><span class="sg n3"><i class="m3"></i></span></span></span><span class="sg R n1"><i class="m1"></i><span class="sg n2"><i class="m2"></i><span class="sg n3"><i class="m3"></i></span></span></span></span></span>
+<span class="wm"><b>Bourne</b> Pharmacy</span>
+<span id="live" role="status">Connecting</span>
+</header>
+<div id="pages">
+<main class="page" id="p-chat" aria-label="Chat"><div class="in">
+<div class="hd"><h1>Chat</h1><button class="pill red" id="newTopic" type="button" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New topic</button></div>
+<label class="find"><span class="sr">Search the chat</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="q" type="search" placeholder="Search" autocomplete="off"></label>
+<div id="topics"><div class="note"><b>Opening the chat</b>One moment.</div></div>
+</div></main>
+
+<style>
+.gh{margin:0 0 -8px;padding:0 16px;font-size:15px;font-weight:600;color:var(--mut)}
+.grp{border-radius:18px;background:var(--card);box-shadow:var(--lift);overflow:hidden}
+.rw{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 16px;text-align:left;font-size:17px}.rw+.rw{border-top:1px solid var(--line)}
+.rw small{display:block;font-size:14px;color:var(--mut)}.rw>span:not(.av){flex:1}.rw.act{color:var(--redink)}
+.rw input[type=text],.rw input[type=url]{flex:1;border:0;background:none;min-height:44px;font-size:17px;outline-offset:4px;border-radius:6px}
+.rw label{width:84px;flex:none;color:var(--mut)}
+.qr{border-radius:28px;overflow:hidden;background:#fff;color:#1C1C1E;box-shadow:0 18px 30px -16px #3c081680,0 2px 5px #0000001a}
+.qr h2{margin:0;padding:13px;text-align:center;font-size:18px;font-weight:700;color:#fff;background:var(--gloss);box-shadow:inset 0 1px 0 #ffffff59}
+.qr .code{display:block;width:100%;max-width:330px;margin:0 auto;padding:16px 18px 4px}.qr svg{display:block;width:100%;height:auto;aspect-ratio:1}
+.qr p{margin:0;padding:0 20px 20px;text-align:center;font-size:15px;color:#56565B}
+.qr p b{display:block;font-weight:500;color:#1C1C1E;overflow-wrap:anywhere;margin-top:4px;font-size:14px}
+.btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.btns .pill{flex-direction:column;gap:4px;min-height:68px;padding:8px 4px;font-size:14px;font-weight:600;background:var(--card);color:var(--redink);box-shadow:var(--lift);white-space:normal;line-height:1.15}
+.sw{appearance:none;-webkit-appearance:none;width:51px;height:31px;border-radius:16px;background:light-dark(#C9C9CF,#4d4145);position:relative;margin:0;flex:none;cursor:pointer;transition:background .2s}.sw::after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 5px #0004;transition:transform .25s var(--ios)}.sw:checked{background:#2E9A4E}.sw:checked::after{transform:translateX(20px)}
+.av{width:36px;height:36px;border-radius:50%;background:var(--t);color:var(--c);display:grid;place-items:center;font-size:14px;font-weight:700;flex:none}
+</style>
+<section class="page" id="p-set" aria-label="Settings"><div class="in">
+<div class="hd"><h1>Settings</h1></div>
+<div class="qr"><h2>Scan to join the staff chat</h2><div class="code" id="code" role="img" aria-label="QR code that opens the staff chat"></div><p>Scan, then type the staff passcode.<b>Join code <span id="link"></span></b></p></div>
+<div class="btns"><button class="pill" id="bigQr" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full screen</button><button class="pill" id="copy" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2"/></svg>Copy link</button><button class="pill" id="poster" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/></svg>Save poster</button></div>
+<h2 class="gh">You</h2>
+<form class="grp" id="meForm"><div class="rw"><label for="myName">Name</label><input id="myName" type="text" maxlength="30" autocomplete="name" placeholder="How staff see you" disabled></div></form>
+<h2 class="gh">Alerts</h2>
+<div class="grp"><label class="rw"><span>Sound for new messages</span><input class="sw" id="snd" type="checkbox" role="switch"></label><label class="rw" id="popRow" hidden><span>Pop-up alerts<small>While the app is open in the background</small></span><input class="sw" id="pop" type="checkbox" role="switch"></label></div>
+<h2 class="gh">This device</h2>
+<div class="grp"><button class="rw act" id="inst" type="button" hidden><span>Install the app</span></button><button class="rw act" id="lockNow" type="button"><span>Lock now</span></button></div>
+<h2 class="gh" id="pplH" hidden>In the chat</h2><div class="grp" id="ppl" hidden></div>
+<div id="own" hidden style="display:flex;flex-direction:column;gap:16px"><h2 class="gh">Manager</h2><div class="grp"><button class="rw act" id="chPass" type="button"><span>Change the staff passcode</span></button><button class="rw act" id="newQr" type="button"><span>Make a new QR code</span></button><button class="rw act" id="clear" type="button"><span>Clear messages older than 90 days</span></button></div></div>
+</div></section>
+</div>
+<nav id="dock" aria-label="Main">
+<button type="button" id="d0" aria-current="page"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg>Chat<span class="bdg" id="dbdg" hidden></span></button>
+<button type="button" id="d1"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.5"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.5"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.5"/><path d="M14 14h2.5v2.5M20.5 14v3M14 20.500h2.500M20.500 20.500h-.1"/></svg>Settings</button>
+</nav>
+</div>
+
+<style>
+#conv{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;background:var(--bg);transform:translateX(100%);visibility:hidden;transition:transform .42s var(--ios),visibility 0s .42s}
+#app.open #conv{transform:none;visibility:visible;transition:transform .42s var(--ios)}
+#app.open #left{transform:translateX(-22%)}#left{transition:transform .42s var(--ios)}
+.cbar{display:grid;grid-template-columns:minmax(88px,1fr) minmax(0,auto) minmax(88px,1fr);align-items:center;min-height:58px;padding:calc(4px + env(safe-area-inset-top,0px)) 8px 4px;background:var(--card);border-bottom:1px solid var(--line);flex:none}
+#back{justify-self:start;display:flex;align-items:center;min-height:44px;padding-right:10px;color:var(--redink);font-size:17px}
+#tmore{justify-self:end;width:44px;height:44px;color:var(--redink);display:grid;place-items:center}
+.cbar h2{margin:0;font-size:17px;font-weight:700;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#log{flex:1;min-height:0;overflow-y:auto;padding:14px 14px 10px;display:flex;flex-direction:column;overscroll-behavior:contain}
+#log>:first-child{margin-top:auto}
+.start,.day{align-self:center;text-align:center;font-size:14px;color:var(--mut)}.start{max-width:34ch;text-wrap:balance;padding:10px 0 4px;margin-bottom:4px}.day{margin:14px 0 6px;font-weight:600}
+.row{display:flex;align-items:flex-end;gap:8px;margin-top:10px;max-width:min(86%,620px)}.row.same{margin-top:3px}.row.me{align-self:flex-end}
+.row .av.sp{visibility:hidden;height:1px}.col{display:flex;flex-direction:column;align-items:flex-start}.me .col{align-items:flex-end}
+.nm{font-size:13px;font-weight:600;color:var(--c);padding:0 12px 2px}
+.bub{padding:9px 13px 8px;border-radius:20px;border-bottom-left-radius:6px;background:var(--card);box-shadow:var(--lift);font-size:17px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere;cursor:pointer}
+.me .bub{border-radius:20px;border-bottom-right-radius:6px;background:linear-gradient(180deg,#B8203A,#9A1025);color:#fff}
+.bub a{color:inherit}.bub time{font-size:13px;color:var(--mut);margin-left:10px;white-space:nowrap}.me .bub time{color:#ffd9de}
+.bub.pend{opacity:.65}
+.quo{display:block;margin:0 0 6px;padding:5px 10px;border-radius:10px;background:var(--fill);font-size:14px;line-height:1.3}.quo b{display:block}.me .quo{background:#ffffff26}
+.lk{margin:-6px 8px 0;padding:2px 9px 2px 7px;min-height:26px;border-radius:13px;background:var(--card);border:2px solid var(--bg);display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:var(--mut);z-index:1}.lk.on{color:var(--redink)}
+.new{animation:pop .34s var(--ios)}@keyframes pop{from{transform:translateY(14px) scale(.94);opacity:0}}
+#rep{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;background:var(--card);border-top:1px solid var(--line);font-size:15px}#rep span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#comp{display:flex;align-items:flex-end;gap:8px;padding:10px 12px max(12px,env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);flex:none}
+#txt{flex:1;resize:none;min-height:44px;max-height:132px;padding:10px 16px;border:1px solid var(--line);border-radius:22px;background:var(--bg);font-size:17px;line-height:22px}#txt:focus-visible{outline:0;border-color:var(--redink);box-shadow:0 0 0 1px var(--redink)}
+#send{width:44px;height:44px;border-radius:50%;background:var(--gloss);color:#fff;display:grid;place-items:center;flex:none;box-shadow:inset 0 1px 0 #ffffff40;transition:opacity .2s,transform .2s var(--ios)}#send:disabled{opacity:.35}#send:active{transform:scale(.9)}
+#none{margin:auto;text-align:center;color:var(--mut);padding:24px}#none .logo{margin:0 auto 14px}
+.x{width:44px;height:44px;display:grid;place-items:center;color:var(--mut);flex:none}
+@media(min-width:680px){#app{grid-template-columns:clamp(300px,36%,420px) minmax(0,1fr)}#conv,#app.open #conv{position:relative;inset:auto;transform:none;visibility:visible;transition:none;border-left:1px solid var(--line)}#app.open #left{transform:none}#back{visibility:hidden}.tp.sel{box-shadow:0 0 0 2px var(--red),var(--lift)}}
+dialog{border:0;padding:0;color:var(--ink);background:none;max-width:none;max-height:none}dialog::backdrop{background:#0000006b}
+#sheet{width:min(520px,100%);margin:auto auto 0;border-radius:28px 28px 0 0;background:var(--bg);padding:18px 16px calc(28px + env(safe-area-inset-bottom,0px));max-height:92%;overflow-y:auto}
+#sheet[open]{animation:up .4s var(--ios)}@keyframes up{from{transform:translateY(100%)}}
+@media(min-width:680px){#sheet{margin:auto;border-radius:28px}}
+#sheet .sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}#sheet h2{margin:0;font-size:22px;letter-spacing:-.3px}#sheet .x{border-radius:50%;background:var(--fill);width:44px}
+#sheet form,#sheet .st{display:flex;flex-direction:column;gap:14px}#sheet p{margin:0;color:var(--mut)}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:15px;font-weight:600}.fld input,.fld textarea{font-weight:400;font-size:17px;padding:11px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);resize:vertical}
+.kinds{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;border:0;padding:0;margin:0}.kinds label{position:relative;display:grid;justify-items:center;gap:4px;font-size:13px;cursor:pointer;padding:8px 0;border-radius:14px}.kinds input{position:absolute;opacity:0}.kinds label:has(:checked){background:var(--card);box-shadow:0 0 0 2px var(--c)}.kinds label:has(:focus-visible){outline:3px solid var(--redink)}
+.excerpt{padding:12px 14px;border-radius:14px;background:var(--card);max-height:120px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+#full{width:100%;height:100%;background:radial-gradient(120% 70% at 50% 34%,#C8203A 0%,#9A0F26 38%,#5E0613 78%,#3E030C 100%);color:#fff}#full[open]{display:grid;place-content:center;justify-items:center;gap:22px}
+#full .w{width:min(84vw,66vh);background:#fff;border-radius:28px;padding:18px}#full svg{display:block;width:100%;height:auto;aspect-ratio:1}#full p{margin:0;font-size:22px;font-weight:700;text-align:center}
+#toast{position:fixed;left:50%;bottom:100px;translate:-50% 0;z-index:60;max-width:calc(100% - 32px);padding:12px 18px;border-radius:16px;background:#1C1C1E;color:#fff;font-size:15px;box-shadow:0 10px 30px #0006;opacity:0;pointer-events:none;transition:opacity .25s}#toast.on{opacity:1}
+</style>
+<section id="conv" aria-label="Conversation">
+<div id="none"><span class="logo" style="--s:72px" aria-hidden="true"><i class="tile"></i><span class="emb"><i class="bd"></i><span class="sg L n1"><i class="m1"></i><span class="sg n2"><i class="m2"></i><span class="sg n3"><i class="m3"></i></span></span></span><span class="sg R n1"><i class="m1"></i><span class="sg n2"><i class="m2"></i><span class="sg n3"><i class="m3"></i></span></span></span></span></span>Choose a topic to read it here.</div>
+<header class="cbar" hidden><button id="back" type="button"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Chat</button><h2 id="ct"></h2><button id="tmore" type="button" aria-label="Topic options" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="19" cy="12" r="2.1"/></svg></button></header>
+<div id="log" hidden tabindex="0" aria-label="Messages"></div>
+<div id="rep" hidden><span></span><button class="x" type="button" aria-label="Cancel reply"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<form id="comp" hidden><label class="sr" for="txt">Message</label><textarea id="txt" rows="1" maxlength="2000" placeholder="Message the team" enterkeyhint="send"></textarea><button id="send" aria-label="Send" disabled><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form>
+</section>
+</div>
+
+<style>
+#gate{position:fixed;inset:0;z-index:40;overflow-y:auto;color:#fff;background:radial-gradient(120% 70% at 50% 30%,#C8203A 0%,#9A0F26 38%,#5E0613 78%,#3E030C 100%) fixed}
+.gi{min-height:100%;max-width:400px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top,0px)) 24px calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
+.gi h2{margin:0;font-size:28px;letter-spacing:-.5px;line-height:1.1;text-wrap:balance}.gi p{margin:0;font-size:17px;color:#ffe3e7;text-wrap:balance}
+.gi form{width:100%;display:flex;flex-direction:column;gap:12px}.gi input{width:100%;height:54px;border:0;border-radius:16px;padding:0 18px;font-size:18px;background:#fff;color:#1C1C1E;text-align:center}.gi input::placeholder{color:#6C6C70}
+.gi .pill{min-height:54px;width:100%;background:#fff;color:#8E1022;font-size:18px;box-shadow:0 12px 24px -12px #0009}.gi .ln{min-height:44px;color:#fff;text-decoration:underline;text-underline-offset:3px;font-size:16px}
+.gi ol{margin:0;padding:0;width:100%;list-style:none;display:flex;flex-direction:column;gap:8px;counter-reset:s}.gi li{counter-increment:s;display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;background:#ffffff24;text-align:left;font-size:17px}.gi li::before{content:counter(s);flex:none;width:32px;height:32px;border-radius:50%;background:#fff;color:#8E1022;font-weight:700;display:grid;place-items:center}
+.err{min-height:24px;font-weight:600}
+.dots{display:flex;gap:18px;padding:6px 0}.dots i{width:16px;height:16px;border-radius:50%;border:2px solid #fff}.dots i.on{background:#fff}.dots.bad{animation:shake .4s}@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.pad{display:grid;grid-template-columns:repeat(3,76px);gap:14px 22px;justify-content:center}.pad button{width:76px;height:76px;border-radius:50%;background:#ffffff29;color:#fff;font-size:32px;font-weight:400;touch-action:manipulation;transition:background .15s}.pad button:active{background:#ffffff73}.pad .t{background:none;font-size:16px}
+@media(max-height:640px){.pad{grid-template-columns:repeat(3,62px);gap:8px 22px}.pad button{width:62px;height:62px;font-size:26px}.gi{gap:10px}.gi .logo{--s:56px!important}}
+</style>
+<section id="gate" hidden aria-label="Staff sign in"><div class="gi"></div></section>
+<template id="lg"><span class="logo" style="--s:88px" aria-hidden="true"><i class="tile"></i><span class="emb"><i class="bd"></i><span class="sg L n1"><i class="m1"></i><span class="sg n2"><i class="m2"></i><span class="sg n3"><i class="m3"></i></span></span></span><span class="sg R n1"><i class="m1"></i><span class="sg n2"><i class="m2"></i><span class="sg n3"><i class="m3"></i></span></span></span></span></span></template>
+<dialog id="sheet" aria-labelledby="sht"></dialog>
+<dialog id="full" aria-label="QR code, full screen"><p>Scan to join the staff chat</p><div class="w"></div><button class="pill" style="background:#fff;color:#8E1022" type="button">Done</button></dialog>
+<div id="toast" role="status"></div><div class="sr" id="say" aria-live="polite"></div>
+
+<script>%%QRLIB%%</script>
+<script src="store.js?v=%%V%%"></script>
+<script>
+{
+const V='%%V%%',HOME=location.origin+location.pathname,ICON='%%ICON%%';
+const $=s=>document.querySelector(s),RM=matchMedia('(prefers-reduced-motion:reduce)'),WIDE=matchMedia('(min-width:680px)');
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem('bsc-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('bsc-'+k,JSON.stringify(v))}catch{}}};
+const h=(tag,a={},...kids)=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(a)){if(v==null||v===false)continue;if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v)}e.append(...kids.flat().filter(x=>x!=null&&x!==false));return e};
+const P={chat:'<path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/>',horn:'<path d="M4 10v4h3l8 4V6l-8 4z"/><path d="M18.500 9.500a3.500 3.500 0 0 1 0 5"/>',cal:'<rect x="3.500" y="5" width="17" height="15.500" rx="3"/><path d="M3.500 10h17M8 3v4M16 3v4"/>',box:'<path d="M12 3l8 4.500v9L12 21l-8-4.500v-9z"/><path d="M4 7.500l8 4.500 8-4.500M12 12v9"/>',cup:'<path d="M5 9h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M16 10h1.500a2.500 2.500 0 0 1 0 5H16M8 3v2.500M12 3v2.500"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',up:'<path d="M7 11v9H4v-9zM7 11l4-7c1.500 0 2.500 1 2.500 2.500V10H19a1.500 1.500 0 0 1 1.500 1.800l-1.300 6.700A1.800 1.800 0 0 1 17.500 20H7"/>'};
+const KINDS={chat:'General',horn:'Notice',cal:'Rota',box:'Stock',cup:'Social'},kind=k=>KINDS[k]?k:'chat';
+const ic=(n,s=22)=>{const t=document.createElement('template');t.innerHTML=`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;return t.content.firstChild};
+const S={db:null,user:null,uid:null,edit:false,post:true,state:'load',bosses:[],code:'',topics:null,msgs:null,people:{},prof:{},read:ls.get('read',{}),cur:null,rep:null,q:'',link:'',seen:new Set,first:true,began:Date.now(),drafts:{}};
+
+/* wing flap, from the staff leave app's logo */
+const K=[[0,0],[.06,-12],[.12,58],[.19,-26],[.26,56],[.33,-24],[.39,48],[.45,-16],[.5,18],[.55,8],[.61,54],[.68,-22],[.74,42],[.8,-10],[.85,6],[.9,0],[1,0]];
+const F=[[0,0,1,0],[.06,2,1,4],[.12,-3,.97,-10],[.24,-7.6,.88,-16],[.4,-10,.8,-14],[.5,-9,.81,-8],[.62,-6,.86,-15],[.74,-1.5,.96,-8],[.8,1.5,1.01,2],[.86,-.5,1,0],[1,0,1,0]];
+function flap(el,D=2600){
+  if(RM.matches||!el||el._f>Date.now())return;el._f=Date.now()+D;
+  el.querySelector('.emb').animate(F.map(([o,y,s,r])=>({offset:o,transform:`translateY(${y}%) scale(${s}) rotateX(${r}deg)`,easing:'ease-in-out'})),D);
+  el.querySelectorAll('.sg').forEach(g=>{const m=g.closest('.R')?-1:1,n=g.classList.contains('n1')?1:g.classList.contains('n2')?2:3;
+    const f=k=>n===1?`rotateZ(${.85*k*m}deg) rotateY(${-.28*k*m}deg) rotateX(${.22*k}deg)`:n===2?`rotateZ(${.12*k*m}deg) rotateY(${-.34*k*m}deg) skewY(${-.08*k*m}deg)`:`rotateZ(${.18*k*m}deg) rotateY(${-.4*k*m}deg) skewY(${-.1*k*m}deg)`;
+    g.animate(K.map(([o,k])=>({offset:o,transform:f(k),easing:'ease-in-out'})),{duration:D,delay:(n-1)*D*.025})});
+}
+flap($('#splash .logo'),1900);const born=Date.now();
+
+/* small helpers */
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)};
+const day=t=>new Date(t).toDateString(),hm=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const dayName=t=>day(t)===day(Date.now())?'Today':day(t)===day(Date.now()-864e5)?'Yesterday':new Date(t).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+const when=t=>day(t)===day(Date.now())?hm(t):day(t)===day(Date.now()-864e5)?'Yesterday':new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+const str=v=>typeof v==='string'?v:'',num=v=>Number.isFinite(v)?v:0;
+const name=id=>str(S.people[id]?.name)||'Someone';
+const tone=id=>['chat','cal','box','cup','horn'][[...str(id)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7)%5];
+const avatar=id=>h('span',{class:'av k-'+tone(id),'aria-hidden':'true'},name(id).split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase());
+const of=id=>(S.msgs||[]).filter(m=>m.topic===id);
+const unread=id=>of(id).filter(m=>m.by!==S.uid&&m.at>num(S.read[id])).length;
+const ready=()=>!!S.uid;
+function status(t,c){const l=$('#live');l.textContent=t;l.className=c||''}
+function text(s){const out=[];let i=0;for(const m of s.matchAll(/https:\/\/[^\s<>"']+/g)){out.push(s.slice(i,m.index),h('a',{href:m[0],target:'_blank',rel:'noopener'},m[0]));i=m.index+m[0].length}out.push(s.slice(i));return out}
+
+/* chat page */
+function paintTopics(){
+  const box=$('#topics');$('#newTopic').disabled=!ready();
+  const note=(b,t,btn)=>box.replaceChildren(h('div',{class:'note'},h('b',{},b),t,btn&&h('div',{},btn)));
+  if(S.state==='slow'&&!S.topics)return note('Still connecting','Check the internet connection. The chat opens by itself once it gets through.');
+  if(!S.topics||!S.msgs)return;
+  const q=S.q.toLowerCase();
+  const list=S.topics.map(t=>{const ms=of(t.id),hit=q&&ms.filter(m=>m.text.toLowerCase().includes(q)).at(-1);return{...t,last:hit||ms.at(-1),n:unread(t.id),ok:!q||t.title.toLowerCase().includes(q)||hit}}).filter(t=>t.ok)
+    .sort((a,b)=>(b.pin-a.pin)||(b.last?.at||b.at)-(a.last?.at||a.at));
+  S.total=0;const total=S.total=S.topics.reduce((a,t)=>a+unread(t.id),0),b=$('#dbdg');b.hidden=!total;b.textContent=total>9?'9+':total;navigator.setAppBadge?.(total).catch(()=>{});
+  if(!list.length)return q?note('Nothing found','Try a different word.'):note('No topics yet','Start one for the team.',h('button',{class:'pill red',type:'button',onclick:()=>topicSheet()},'New topic'));
+  box.replaceChildren(...list.map(t=>h('button',{class:'tp'+(t.n?' un':'')+(S.cur===t.id?' sel':''),type:'button',onclick:()=>openTopic(t.id)},
+    h('span',{class:'ico k-'+kind(t.kind)},ic(kind(t.kind))),
+    h('span',{class:'mid'},h('span',{class:'l1'},h('b',{},t.title),t.last&&h('time',{},when(t.last.at))),
+      h('span',{class:'l2'},h('span',{},t.last?(t.last.by===S.uid?'You':name(t.last.by).split(' ')[0])+': '+t.last.text:'No messages yet'),t.n?h('span',{class:'bdg','aria-label':t.n+' unread'},t.n>9?'9+':String(t.n)):null)))));
+}
+
+/* conversation */
+const nodes=new Map;let shown=null;
+function paintConv(){
+  const t=S.topics?.find(x=>x.id===S.cur);
+  if(S.cur&&S.topics&&!t)return closeTopic();
+  for(const s of['.cbar','#log','#comp'])$(s).hidden=!t;$('#none').hidden=!!t;if(!t){$('#rep').hidden=true;return}
+  $('#ct').textContent=t.title;$('#tmore').hidden=!(S.edit||(S.uid&&t.by===S.uid));
+  const log=$('#log'),swap=shown!==t.id,stick=swap||log.scrollHeight-log.scrollTop-log.clientHeight<90;
+  if(swap){nodes.clear();shown=t.id}
+  const ms=of(t.id),out=[h('p',{class:'start'},ms.length?'Keep patient names and details out of the chat.':'No messages in '+t.title+' yet. Keep patient names and details out of the chat.')];let prev;
+  for(const m of ms){
+    if(!prev||day(prev.at)!==day(m.at))out.push(h('div',{class:'day'},dayName(m.at)));
+    const same=prev&&prev.by===m.by&&m.at-prev.at<3e5&&day(prev.at)===day(m.at),likes=Object.keys(m.likes||{}).filter(k=>m.likes[k]===true);
+    const sig=[m.text,m.pend,same,likes,name(m.by),m.reName&&name(m.reName),S.uid].join('|');let n=nodes.get(m.id);
+    if(!n||n.sig!==sig){n={sig,el:bubble(m,same,likes,!n&&!swap&&!S.seen.has(m.id))};nodes.set(m.id,n)}
+    S.seen.add(m.id);out.push(n.el);prev=m;
+  }
+  log.replaceChildren(...out);if(stick)log.scrollTop=log.scrollHeight;
+  if(prev&&document.visibilityState==='visible'&&(WIDE.matches||$('#app').classList.contains('open')))markRead(t.id,prev.at);
+}
+function bubble(m,same,likes,fresh){
+  const me=m.by===S.uid,open=e=>{if(!e.target.closest('a'))msgSheet(m.id)};
+  return h('div',{class:'row'+(me?' me':'')+(same?' same':'')+(fresh?' new':'')},
+    me?null:same?h('span',{class:'av sp'}):avatar(m.by),
+    h('div',{class:'col k-'+tone(m.by)},me||same?null:h('span',{class:'nm'},name(m.by)),
+      h('div',{class:'bub'+(m.pend?' pend':''),tabindex:'0',role:'button','aria-label':`${me?'You':name(m.by)}, ${hm(m.at)}: ${m.text}`,onclick:open,onkeydown:e=>{if(e.key==='Enter'&&e.target===e.currentTarget)open(e)}},
+        m.reText&&h('span',{class:'quo'},h('b',{},name(m.reName)),m.reText),text(m.text),h('time',{},hm(m.at))),
+      likes.length?h('button',{class:'lk'+(likes.includes(S.uid)?' on':''),type:'button','aria-label':likes.length+' thumbs up: '+likes.map(name).join(', '),title:likes.map(name).join(', '),onclick:()=>like(m)},ic('up',15),String(likes.length)):null));
+}
+function openTopic(id,quiet){
+  if(S.cur)S.drafts[S.cur]=$('#txt').value;S.cur=id;S.rep=null;$('#rep').hidden=true;$('#txt').value=S.drafts[id]||'';grow();
+  $('#app').classList.add('open');if(!WIDE.matches)$('#left').inert=true;paintConv();paintTopics();if(!quiet&&WIDE.matches&&matchMedia('(pointer:fine)').matches)$('#txt').focus();
+}
+function closeTopic(){if(S.cur)S.drafts[S.cur]=$('#txt').value;S.cur=null;shown=null;$('#app').classList.remove('open');$('#left').inert=false;flap($('#logo'));if(WIDE.matches)paintConv();paintTopics()}
+let rt,loaded=false;
+function markRead(id,at){if(num(S.read[id])>=at)return;S.read={...S.read,[id]:at};ls.set('read',S.read);paintTopics();clearTimeout(rt);rt=setTimeout(saveRead,1200)}
+function saveRead(){if(loaded&&S.uid)Store.saveRead(S.read).catch(()=>{})}
+const grow=()=>{const t=$('#txt');t.style.height='auto';t.style.height=Math.min(t.scrollHeight+2,132)+'px';$('#send').disabled=!t.value.trim()||!ready()};
+function refused(e,m){toast(e?.code==='resource-exhausted'?'The chat has hit its free daily limit. It starts again tomorrow morning.':m)}
+async function send(e){
+  e.preventDefault();const t=$('#txt'),v=t.value.trim(),id=S.cur;if(!v||!id||!ready())return;
+  const body={topic:id,text:v.slice(0,2000),by:S.uid,at:Date.now()},re=S.rep;if(re){body.reName=re.by;body.reText=re.text.slice(0,140)}
+  t.value='';S.rep=null;$('#rep').hidden=true;grow();requestAnimationFrame(()=>{$('#log').scrollTop=1e9});
+  try{await Store.post(body)}catch(x){if(S.cur===id&&!t.value){t.value=v;grow()}refused(x,'Not sent. Try again.')}
+}
+const like=m=>Store.like(m.id,m.likes?.[S.uid]!==true).catch(x=>refused(x,'That did not save. Try again.'));
+
+/* sheets */
+function sheet(title,...kids){const d=$('#sheet');d.replaceChildren(h('div',{class:'sh'},h('h2',{id:'sht'},title),h('button',{class:'x',type:'button','aria-label':'Close',onclick:()=>d.close()},ic('x',18))),...kids);if(!d.open)d.showModal()}
+const done=()=>$('#sheet').close();
+function msgSheet(id){
+  const m=S.msgs.find(x=>x.id===id);if(!m||!ready())return;const mine=m.by===S.uid,on=m.likes?.[S.uid]===true;
+  sheet(mine?'Your message':name(m.by),h('div',{class:'st'},h('div',{class:'excerpt'},m.text),h('div',{class:'grp'},
+    h('button',{class:'rw act',type:'button',onclick:()=>{done();like(m)}},h('span',{},on?'Remove thumbs up':'Thumbs up')),
+    h('button',{class:'rw act',type:'button',onclick:()=>{done();S.rep=m;$('#rep').hidden=false;$('#rep span').textContent='Replying to '+(mine?'yourself':name(m.by))+': '+m.text;$('#txt').focus()}},h('span',{},'Reply')),
+    h('button',{class:'rw act',type:'button',onclick:()=>{done();navigator.clipboard.writeText(m.text).then(()=>toast('Copied'),()=>toast('Could not copy'))}},h('span',{},'Copy')),
+    mine||S.edit?h('button',{class:'rw act',type:'button',onclick:()=>ask('Delete message?','It goes for everyone.','Delete',()=>Store.del(m.id))},h('span',{},'Delete')):null)));
+}
+function ask(title,body,yes,run){sheet(title,h('div',{class:'st'},h('p',{},body),h('button',{class:'pill red',type:'button',onclick:async e=>{e.target.disabled=true;try{await run();done()}catch{done();toast('That did not work. Try again.')}}},yes),h('button',{class:'pill soft',type:'button',onclick:done},'Cancel')))}
+function topicSheet(t){
+  const ti=h('input',{id:'tTitle',maxlength:'40',required:true,placeholder:'Christmas rota',value:t?.title}),tx=t?null:h('textarea',{id:'tText',rows:'3',maxlength:'2000',placeholder:'Optional'}),pin=S.edit?h('input',{class:'sw',id:'tPin',type:'checkbox',role:'switch',checked:!!t?.pin}):null;let busy=false;
+  sheet(t?'Edit topic':'New topic',h('form',{onsubmit:async e=>{e.preventDefault();const title=ti.value.trim();if(!title||busy)return;busy=true;const k=e.target.querySelector('[name=kind]:checked')?.value||'chat',p=pin?pin.checked:!!t?.pin;
+    try{if(t){await Store.editTopic(t.id,{title,kind:k,pin:p});done()}
+      else{const id=await Store.addTopic({title,kind:k,pin:p}),v=tx.value.trim();if(v)await Store.post({topic:id,text:v,by:S.uid,at:Date.now()});done();setTimeout(()=>openTopic(id),60)}}
+    catch(x){busy=false;refused(x,'That did not save. Try again.')}}},
+    h('label',{class:'fld'},'Title',ti),
+    h('fieldset',{class:'kinds'},h('legend',{class:'sr'},'Type'),Object.entries(KINDS).map(([k,l])=>h('label',{class:'k-'+k},h('input',{type:'radio',name:'kind',value:k,checked:kind(t?.kind)===k}),h('span',{class:'ico'},ic(k)),l))),
+    tx&&h('label',{class:'fld'},'First message',tx),
+    pin&&h('div',{class:'grp'},h('label',{class:'rw'},h('span',{},'Keep at the top'),pin)),
+    h('button',{class:'pill red'},t?'Save':'Start topic')));
+}
+function topicMenu(){
+  const t=S.topics.find(x=>x.id===S.cur);if(!t)return;const n=of(t.id).length;
+  sheet(t.title,h('div',{class:'grp'},h('button',{class:'rw act',type:'button',onclick:()=>topicSheet(t)},h('span',{},'Edit topic')),
+    h('button',{class:'rw act',type:'button',onclick:()=>ask('Delete this topic?',n?`Its ${n} message${n>1?'s go':' goes'} too, for everyone.`:'It goes for everyone.','Delete topic',()=>Store.delTopic(t.id))},h('span',{},'Delete topic'))));
+}
+
+/* QR code: rounded cherry code with the logo in the middle */
+function layout(url){
+  const q=qrcode(0,'Q');q.addData(url);q.make();const n=q.getModuleCount(),c=n/2,hole=n*.125,cells=[];
+  const eye=(r,k)=>(r<7&&k<7)||(r<7&&k>=n-7)||(r>=n-7&&k<7);
+  for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k)&&!eye(r,k)&&!(Math.abs(r+.5-c)<hole+.5&&Math.abs(k+.5-c)<hole+.5))cells.push([k,r]);
+  return{n,c,hole,cells,eyes:[[0,0],[n-7,0],[0,n-7]]};
+}
+const RED='#6E0A1B';
+function qrSvg(url){
+  const{n,c,hole,cells,eyes}=layout(url),q=4,w=n+q*2;
+  return`<svg viewBox="0 0 ${w} ${w}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="${w}" height="${w}" fill="#fff"/><g transform="translate(${q} ${q})" fill="${RED}">${cells.map(([x,y])=>`<rect x="${x}" y="${y}" width="1" height="1" rx=".2"/>`).join('')}${eyes.map(([x,y])=>`<rect x="${x+.5}" y="${y+.5}" width="6" height="6" rx="1.700" fill="none" stroke="${RED}"/><rect x="${x+2}" y="${y+2}" width="3" height="3" rx=".9"/>`).join('')}<image href="${ICON}" x="${c-hole}" y="${c-hole}" width="${hole*2}" height="${hole*2}"/></g></svg>`;
+}
+function paintQr(){
+  if(!S.code)return;S.url=HOME+'#'+S.code;$('#code').innerHTML=$('#full .w').innerHTML=qrSvg(S.url);$('#link').textContent=S.code.match(/.{1,4}/g).join('-');
+}
+async function poster(){
+  const W=1240,H=1754,cv=h('canvas',{width:W,height:H}),x=cv.getContext('2d'),img=new Image;img.src=ICON;await img.decode();
+  const g=x.createRadialGradient(W/2,H*.36,40,W/2,H*.36,H*.75);[[0,'#C8203A'],[.4,'#9A0F26'],[.85,'#5E0613'],[1,'#3E030C']].forEach(s=>g.addColorStop(...s));x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.drawImage(img,W/2-120,120,240,240);x.fillStyle='#fff';x.textAlign='center';const f=(w,s)=>x.font=`${w} ${s}px -apple-system,"Segoe UI",system-ui,sans-serif`;
+  f(700,92);x.fillText('Bourne staff chat',W/2,490);
+  const B=860,bx=(W-B)/2,by=560;x.beginPath();x.roundRect(bx,by,B,B,64);x.fill();
+  const{n,c,hole,cells,eyes}=layout(S.url),u=(B-110)/(n+4),ox=bx+55+2*u,oy=by+55+2*u,R=(a,b,w,r)=>{x.beginPath();x.roundRect(ox+a*u,oy+b*u,w*u,w*u,r*u)};
+  x.fillStyle=x.strokeStyle=RED;x.lineWidth=u;cells.forEach(([a,b])=>{R(a,b,1,.2);x.fill()});eyes.forEach(([a,b])=>{R(a+.5,b+.5,6,1.7);x.stroke();R(a+2,b+2,3,.9);x.fill()});
+  x.drawImage(img,ox+(c-hole)*u,oy+(c-hole)*u,hole*2*u,hole*2*u);
+  x.fillStyle='#fff';f(600,54);x.fillText('Scan with your phone camera,',W/2,1530);x.fillText('then type the staff passcode',W/2,1600);
+  return new Promise(r=>cv.toBlob(r,'image/png'));
+}
+
+/* settings */
+function paintSet(){
+  const i=$('#myName');i.disabled=!ready()||!S.uid;if(document.activeElement!==i&&S.uid){const n=name(S.uid);i.value=n==='Someone'?'':n}
+  $('#own').hidden=!(S.edit&&ready());
+  const ids=Object.keys(S.people).sort((a,b)=>name(a).localeCompare(name(b)));
+  $('#ppl').hidden=$('#pplH').hidden=!ids.length||!ready();
+  $('#ppl').replaceChildren(...ids.map(id=>{const t=[avatar(id),h('span',{},name(id)+(id===S.uid?' (you)':''),S.bosses.includes(id)&&h('small',{},'Manager'))];return S.edit&&id!==S.uid?h('button',{class:'rw',type:'button',onclick:()=>personSheet(id)},t):h('div',{class:'rw'},t)}));
+}
+function personSheet(id){
+  sheet(name(id),h('div',{class:'grp'},S.bosses.includes(id)?null:h('button',{class:'rw act',type:'button',onclick:()=>ask('Make '+name(id)+' a manager?','Managers can delete any message, remove people and change the passcode.','Make manager',()=>Store.makeManager(id))},h('span',{},'Make a manager')),
+    h('button',{class:'rw act',type:'button',onclick:()=>ask('Remove '+name(id)+'?','They lose the chat straight away. The QR code changes too, so a new poster is needed. Change the passcode as well if they know it.','Remove',()=>Store.remove(id))},h('span',{},'Remove from the chat'))));
+}
+async function saveName(e){e?.preventDefault();const v=$('#myName').value.trim();if(!v||!ready()||!S.uid||v===name(S.uid))return;try{await Store.setName(v);toast('Name saved')}catch(x){refused(x,'Name not saved. Try again.')}if(e)$('#myName').blur()}
+async function clearOld(){
+  const n=await Store.clearOld();
+  toast(n?`${n} old message${n>1?'s':''} cleared`:'Nothing that old yet');
+}
+let ac;const wake=()=>{try{ac??=new AudioContext;ac.resume()}catch{}};addEventListener('pointerdown',wake,{once:true});
+function ping(){if(!$('#snd').checked||ac?.state!=='running')return;[[880,0],[1175,.12]].forEach(([f,t])=>{const o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime+t;o.frequency.value=f;g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(.12,a+.02);g.gain.exponentialRampToValueAtTime(.001,a+.35);o.connect(g).connect(ac.destination);o.start(a);o.stop(a+.4)})}
+
+/* moving between the two pages: swipe or dock */
+const pages=$('#pages');let page=0;
+function go(i,smooth=true){pages.scrollTo({left:i*pages.clientWidth,behavior:smooth&&!RM.matches?'smooth':'instant'})}
+pages.addEventListener('scroll',()=>{const p=Math.max(0,Math.min(1,pages.scrollLeft/(pages.clientWidth||1)));$('#left').style.setProperty('--p',p.toFixed(3));const i=Math.round(p);if(i!==page){page=i;flap($('#logo'));[0,1].forEach(k=>{const b=$('#d'+k);k===i?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')})}},{passive:true});
+let pw=0;const ro=new ResizeObserver(()=>{if(pages.clientWidth!==pw){pw=pages.clientWidth;go(page,false)}});ro.observe(pages);
+$('#d0').onclick=()=>go(0);$('#d1').onclick=()=>go(1);
+let sx=null;$('#conv').addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX<40?t.clientX:null},{passive:true});$('#conv').addEventListener('touchend',e=>{if(sx!==null&&!WIDE.matches&&e.changedTouches[0].clientX-sx>80)closeTopic();sx=null},{passive:true});
+WIDE.addEventListener('change',()=>{$('#left').inert=!WIDE.matches&&!!S.cur;auto();paintConv()});
+const auto=()=>{if(WIDE.matches&&!S.cur&&S.topics?.length&&ready()){const t=[...S.topics].sort((a,b)=>(b.pin-a.pin)||(of(b.id).at(-1)?.at||0)-(of(a.id).at(-1)?.at||0))[0];openTopic(t.id,true)}};
+
+$('#back').onclick=closeTopic;$('#tmore').onclick=topicMenu;$('#newTopic').onclick=()=>topicSheet();$('#comp').onsubmit=send;$('#txt').oninput=grow;
+$('#txt').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();$('#comp').requestSubmit()}};
+$('#rep .x').onclick=()=>{S.rep=null;$('#rep').hidden=true};$('#q').oninput=e=>{S.q=e.target.value.trim();paintTopics()};
+$('#meForm').onsubmit=saveName;$('#myName').onblur=()=>saveName();$('#snd').checked=ls.get('snd',true);$('#snd').onchange=e=>{ls.set('snd',e.target.checked);wake();ping()};
+$('#sheet').onclick=e=>{if(e.target===e.currentTarget){const r=e.currentTarget.getBoundingClientRect();if(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right)done()}};
+$('#bigQr').onclick=()=>S.url&&$('#full').showModal();$('#full button').onclick=()=>$('#full').close();
+$('#copy').onclick=()=>S.url&&navigator.clipboard.writeText(S.url).then(()=>toast('Link copied'),()=>toast('Could not copy the link.'));
+$('#poster').onclick=async()=>{if(!S.url)return;const b=await poster(),f=new File([b],'Bourne staff chat poster.png',{type:'image/png'});
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))return navigator.share({files:[f]}).catch(()=>{});const u=URL.createObjectURL(b);h('a',{href:u,download:f.name}).click();setTimeout(()=>URL.revokeObjectURL(u),9000)};
+$('#newQr').onclick=()=>ask('Make a new QR code?','The old code and any printed poster stop working. People already in the chat stay in.','Make a new code',()=>Store.newInvite());
+$('#chPass').onclick=()=>choosePass(p=>Store.setPass(p).then(()=>toast('Passcode changed. Tell the team the new one.'),()=>toast('Passcode not changed. Try again.')),true);
+$('#lockNow').onclick=()=>lock();
+$('#clear').onclick=()=>ask('Clear old messages?','Every message older than 90 days goes, for everyone. This cannot be undone.','Clear messages',clearOld);
+
+
+function paint(){paintTopics();paintConv();paintSet();grow()}
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1),PHONE=IOS||/Android/.test(navigator.userAgent);
+const ALONE=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
+const clean=c=>str(c).toUpperCase().replace(/[^A-Z0-9]/g,'');
+const tidy=e=>e?.code==='resource-exhausted'?'The chat has hit its free daily limit. Try tomorrow.':e?.code==='unavailable'||e?.code==='auth/network-request-failed'||!navigator.onLine?'No connection. Check the internet and try again.':'';
+
+/* staff passcode: only a scrambled copy is kept on the device */
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function scramble(pin,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:150000},k,256))}
+async function keepPass(pin){const o=ls.get('pin');if(o&&await scramble(pin,o.s)===o.h)return;const s=hex(crypto.getRandomValues(new Uint8Array(12)));ls.set('pin',{s,h:await scramble(pin,s)})}
+
+/* the red screen in front of the app */
+function gate(...kids){const g=$('#gate');g.hidden=false;$('#app').inert=true;g.firstElementChild.replaceChildren($('#lg').content.cloneNode(true),...kids.filter(Boolean));flap(g.querySelector('.logo'));ungate.splash();$('#app').style.visibility='hidden';for(const d of document.querySelectorAll('dialog[open]'))d.close()}
+function ungate(){$('#gate').hidden=true;$('#gate').firstElementChild.replaceChildren();$('#app').inert=false;$('#app').style.visibility='';ungate.splash();flap($('#logo'))}
+ungate.splash=()=>setTimeout(()=>$('#splash').classList.add('gone'),Math.max(0,1500-(Date.now()-born)));
+let padKey=null;addEventListener('keydown',e=>{if(padKey&&!$('#gate').hidden&&/^([0-9]|Backspace)$/.test(e.key)){e.preventDefault();padKey(e.key)}});
+function keypad(title,sub,run,extra){
+  let v='',busy=false;const dots=h('div',{class:'dots',role:'status','aria-label':'Passcode'},...Array.from({length:6},()=>h('i'))),err=h('p',{class:'err',role:'alert'},sub||'');
+  const show=()=>[...dots.children].forEach((d,i)=>d.classList.toggle('on',i<v.length));
+  const key=k=>{if(busy)return;if(k==='Backspace')v=v.slice(0,-1);else if(v.length<6)v+=k;show();if(v.length===6){busy=true;setTimeout(async()=>{const bad=await run(v);if(bad){err.textContent=bad;dots.classList.remove('bad');void dots.offsetWidth;dots.classList.add('bad');v='';show()}busy=false},120)}};
+  padKey=key;const b=k=>h('button',{type:'button',onclick:()=>key(k)},k);
+  gate(h('h2',{},title),err,dots,h('div',{class:'pad'},...'123456789'.split('').map(b),extra||h('span'),b('0'),h('button',{class:'t',type:'button',onclick:()=>key('Backspace')},'Delete')));
+}
+function choosePass(then,back){
+  const again=first=>keypad('Type it again','To make sure it is right.',async p=>{if(p!==first){ask1('They did not match. Start again.');return}padKey=null;if(back)ungate();await then(p)});
+  const ask1=m=>keypad(back?'New staff passcode':'Choose the staff passcode',m||'6 numbers. Everyone in the chat uses it.',async p=>{if(/^(\d)\1+$/.test(p)||'0123456789'.includes(p)||'9876543210'.includes(p))return'Too easy to guess. Pick another.';again(p)},back&&h('button',{class:'t',type:'button',onclick:()=>{padKey=null;ungate()}},'Cancel'));
+  ask1();
+}
+let tries=0,wait=0;
+function unlock(){
+  keypad('Enter the staff passcode','',async p=>{
+    if(Date.now()<wait)return`Wait ${Math.ceil((wait-Date.now())/1000)} seconds, then try again.`;
+    const o=ls.get('pin');if(o&&await scramble(p,o.s)===o.h){tries=0;padKey=null;enter();return}
+    if(++tries%5===0){wait=Date.now()+30000*(tries/5);return'Too many tries. Wait a moment, then try again.'}return'Wrong passcode. Try again.'});
+}
+let locked=true,away=0;
+function lock(){if(locked||!S.uid)return;locked=true;$('#txt').blur();unlock()}
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='hidden'){away=Date.now();return}
+  if(!locked&&away&&Date.now()-away>3e5)lock();else if(!locked)paintConv();fresh();
+});
+/* picks up new versions by itself */
+async function fresh(){try{const t=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(t&&t!==V&&t.length<30&&sessionStorage.getItem('bsc-v')!==t&&!$('#txt').value){sessionStorage.setItem('bsc-v',t);location.reload()}}catch{}}
+
+function joinScreen(msg){
+  const saved=clean(ls.get('invite','')),n=h('input',{id:'jName',maxlength:'30',required:true,placeholder:'Your name',autocomplete:'name','aria-label':'Your name'}),c=h('input',{id:'jCode',maxlength:'20',placeholder:'Join code',autocomplete:'off',autocapitalize:'characters','aria-label':'Join code'});
+  gate(h('h2',{},'Join the staff chat'),h('p',{class:msg?'err':'',role:'alert'},msg||(saved?'Type your name so the team knows it is you.':'Scan the QR code in the pharmacy, or type the join code under it.')),
+    h('form',{onsubmit:e=>{e.preventDefault();const code=saved||clean(c.value),nm=n.value.trim();if(!nm)return;if(code.length<12)return joinScreen('That join code is too short. It has 12 letters and numbers.');
+      keypad('Enter the staff passcode','Ask your manager if you do not have it.',async p=>{try{await Store.join(code,nm,p);await keepPass(p);ls.set('invite','');padKey=null;enter()}catch(x){const t=tidy(x);if(t)return t;if(x?.code==='too-many'){padKey=null;joinScreen('Too many tries. Ask your manager for help.');return}return'The passcode or join code is wrong. Try again.'}},
+        h('button',{class:'t',type:'button',onclick:()=>{padKey=null;joinScreen()}},'Back'))}},n,saved?null:c,h('button',{class:'pill'},'Continue')),
+    saved?h('button',{class:'ln',type:'button',onclick:()=>{ls.set('invite','');joinScreen()}},'Use a different join code'):null);
+}
+function setupScreen(msg){
+  const n=h('input',{id:'sName',maxlength:'30',required:true,placeholder:'Your name',autocomplete:'name','aria-label':'Your name'});
+  gate(h('h2',{},'Set up the staff chat'),h('p',{class:msg?'err':'',role:'alert'},msg||'You will be the manager. Next, choose the passcode.'),
+    h('form',{onsubmit:e=>{e.preventDefault();const nm=n.value.trim();if(nm)choosePass(async p=>{gate(h('h2',{},'Setting up'),h('p',{},'One moment.'));try{await Store.setUp(nm,p);await keepPass(p);enter()}catch(x){setupScreen(tidy(x)||'That did not work. Close the app, open it and try again.')}})}},n,h('button',{class:'pill'},'Continue')));
+}
+let prompt1=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt1=e;$('#inst').hidden=false;const b=$('#gInst');if(b)b.hidden=false});
+addEventListener('appinstalled',()=>{$('#inst').hidden=true});
+const install=async()=>{if(!prompt1)return;prompt1.prompt();const r=await prompt1.userChoice;prompt1=null;$('#inst').hidden=true;return r.outcome};
+$('#inst').onclick=install;
+function installScreen(next){
+  gate(h('h2',{},'Put the chat on your phone'),
+    IOS?h('ol',{},h('li',{},'Tap the Share button (a square with an arrow).'),h('li',{},'Choose Add to Home Screen, then Add.'),h('li',{},'Open Bourne Chat from your home screen.'))
+      :h('ol',{},h('li',{},'Tap Install below, or the three dots in Chrome and Add to Home screen.'),h('li',{},'Open Bourne Chat from your home screen.')),
+    IOS?null:h('button',{class:'pill',id:'gInst',type:'button',hidden:!prompt1,onclick:install},'Install'),
+    h('button',{class:'ln',type:'button',onclick:next},'Carry on in the browser'));
+}
+/* into the chat */
+let on=false;
+async function enter(){
+  locked=false;ungate();if(on){paint();return}on=true;navigator.storage?.persist?.().catch(()=>{});
+  const slow=setTimeout(()=>{if(S.state==='load'){S.state='slow';status('Offline','bad');paint()}},10000);
+  S.uid=Store.currentUid;
+  Store.listen({
+    live:ok=>{if(ok){clearTimeout(slow);S.state='on'}status(ok?'Live':'Connecting',ok?'ok':'')},
+    msgs:l=>{S.msgs=l;paint();if(S.topics)auto()},
+    added:l=>{const a=l.filter(m=>m&&m.by!==S.uid&&m.at>S.began-6e4);if(!a.length)return;const m=a.at(-1);ping();flap($('#logo'));if(!locked)$('#say').textContent=name(m.by)+': '+m.text;
+      if($('#pop').checked&&Notification.permission==='granted'&&(document.visibilityState!=='visible'||!document.hasFocus()))navigator.serviceWorker?.ready.then(r=>r.showNotification('Bourne staff chat',{body:locked?'New message':(name(m.by)+': '+m.text).slice(0,200),icon:'icon-192.png',tag:'msg',renotify:true})).catch(()=>{})},
+    topics:l=>{S.topics=l.map(x=>({id:x.id,title:str(x.title)||'Untitled',kind:x.kind,pin:x.pin===true?1:0,by:x.by,at:num(x.at)}));paint();if(S.msgs)auto()},
+    people:(p,cached)=>{S.people=p;nodes.clear();shown=null;paint();if(!cached&&!p[S.uid])out()},
+    managers:l=>{S.bosses=l;S.edit=l.includes(S.uid);paint()},
+    invite:x=>{S.code=str(x.code);paintQr();keepPass(str(x.pass))},
+    read:r=>{loaded=true;for(const k in r)if(num(r[k])>num(S.read[k]))S.read={...S.read,[k]:r[k]};paint()},
+    fail:e=>{if(e?.code==='permission-denied')out();else{status('Offline','bad');toast(tidy(e)||'The chat lost its connection. Close it and open it again.')}}
+  });
+  paint();
+}
+function out(){if(!on)return;on=false;locked=true;Store.forget();ls.set('pin',null);ls.set('read',{});S.uid=null;S.msgs=null;S.topics=null;S.people={};S.read={};closeTopic();$('#topics').replaceChildren();$('#log').replaceChildren();$('#ppl').replaceChildren();joinScreen('You have been removed from the chat. Ask your manager for the new QR code.')}
+
+$('#popRow').hidden=!('Notification'in window)||PHONE;$('#pop').checked=ls.get('pop',false)&&window.Notification?.permission==='granted';
+$('#pop').onchange=async e=>{if(e.target.checked&&await Notification.requestPermission()!=='granted'){e.target.checked=false;toast('Pop-ups are blocked for this site in the browser settings.')}ls.set('pop',e.target.checked)};
+/* keep the message box above the phone keyboard */
+if(window.visualViewport){const fit=()=>{const k=PHONE&&innerHeight-visualViewport.height>120;$('#app').style.height=k?visualViewport.height+'px':'';if(k){scrollTo(0,0);const l=$('#log');if(document.activeElement===$('#txt'))l.scrollTop=l.scrollHeight}};visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',()=>{if(PHONE&&visualViewport.offsetTop)scrollTo(0,0)})}
+
+async function start(){
+  const c=clean(decodeURIComponent(location.hash.slice(1)));if(c.length>=12&&c.length<=40){ls.set('invite',c);if(!IOS||ALONE)history.replaceState(null,'',location.pathname)}
+  const skip=()=>begin(true);let state;
+  async function begin(browser){
+    try{state??=await Store.ready()}catch(x){return gate(h('h2',{},'No connection'),h('p',{},tidy(x)||'The chat could not be reached.'),h('button',{class:'pill',type:'button',onclick:()=>location.reload()},'Try again'))}
+    if(state==='in')return ls.get('pin')?unlock():out2();
+    if(PHONE&&!ALONE&&!browser)return installScreen(skip);
+    try{if(!ls.get('invite','')&&!await Store.isSetUp())return setupScreen()}catch(x){return gate(h('h2',{},'No connection'),h('p',{},tidy(x)||'The chat could not be reached.'),h('button',{class:'pill',type:'button',onclick:()=>location.reload()},'Try again'))}
+    joinScreen();
+  }
+  // joined, but this device lost its copy of the passcode: join again
+  const out2=()=>{Store.forget();joinScreen('Please join again.')};
+  begin(false);
+}
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+fresh();start();
+}
+</script>
+</body>
+</html>

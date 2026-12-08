@@ -1,0 +1,1 @@
+{"name":"bourne-staff-chat","private":true,"scripts":{"build":"python3 build.py"},"dependencies":{"firebase":"13.4.0","qrcode-generator":"1.4.4"},"devDependencies":{"esbuild":"0.28.2"}}
