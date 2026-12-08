@@ -29,6 +29,7 @@ html,body{height:100%;overscroll-behavior:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","Helvetica Neue",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
+*{-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:3px solid var(--redink);outline-offset:2px}
 h1{margin:0;font-size:34px;font-weight:700;letter-spacing:-.6px;line-height:1.1}
 .k-chat{--c:light-dark(#B3132B,#FF8C9C);--t:light-dark(#F8E3E6,#45141F)}.k-horn{--c:light-dark(#A8520A,#FFB26B);--t:light-dark(#FBE9D8,#40260F)}.k-cal{--c:light-dark(#1D7A3A,#7FDB9B);--t:light-dark(#E3F3E8,#14331F)}.k-box{--c:light-dark(#0B6B79,#6FD3E0);--t:light-dark(#E0F1F3,#0E3136)}.k-cup{--c:light-dark(#7A3A9A,#D7A5F0);--t:light-dark(#F1E6F6,#331D3F)}
@@ -61,7 +62,7 @@ h1{margin:0;font-size:34px;font-weight:700;letter-spacing:-.6px;line-height:1.1}
 </div>
 
 <style>
-#app{position:relative;height:100%;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);overflow:clip}
+#app{position:fixed;top:0;left:0;width:100%;height:100%;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);overflow:clip}
 #left{position:relative;display:flex;flex-direction:column;height:100%;min-height:0;--p:0}
 .top{display:flex;align-items:center;gap:10px;width:100%;max-width:592px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 8px;flex:none}
 .top .logo{--s:calc(52px - 16px*var(--p))}
@@ -165,7 +166,7 @@ h1{margin:0;font-size:34px;font-weight:700;letter-spacing:-.6px;line-height:1.1}
 .bub{padding:9px 13px 8px;border-radius:20px;border-bottom-left-radius:6px;background:var(--card);box-shadow:var(--lift);font-size:17px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere;cursor:pointer}
 .me .bub{border-radius:20px;border-bottom-right-radius:6px;background:linear-gradient(180deg,#B8203A,#9A1025);color:#fff}
 .bub a{color:inherit}.bub time{font-size:13px;color:var(--mut);margin-left:10px;white-space:nowrap}.me .bub time{color:#ffd9de}
-.bub.pend{opacity:.65}
+.bub.pend{opacity:.65}#app.kb #comp{padding-bottom:10px}#app.kb #dock{display:none}
 .bub,.excerpt,.tp,#rep{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .bub{position:relative;overflow:hidden}.bub.lit::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--red);transform-origin:0 50%;animation:ebb 10s linear var(--el,0ms) forwards}.me .bub.lit::after{background:#fff}@keyframes ebb{to{transform:scaleX(0)}}
 .row.bye{opacity:0;transform:scale(.92);transition:opacity .28s,transform .28s}
@@ -202,7 +203,7 @@ dialog{border:0;padding:0;color:var(--ink);background:none;max-width:none;max-he
 </div>
 
 <style>
-#gate{position:fixed;inset:0;z-index:40;overflow-y:auto;color:#fff;background:radial-gradient(120% 70% at 50% 30%,#C8203A 0%,#9A0F26 38%,#5E0613 78%,#3E030C 100%) fixed}
+#gate{position:fixed;inset:0;z-index:40;overflow-y:auto;color:#fff;background:radial-gradient(120% 70% at 50% 30%,#C8203A 0%,#9A0F26 38%,#5E0613 78%,#3E030C 100%)}
 .gi{min-height:100%;max-width:400px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top,0px)) 24px calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
 .gi h2{margin:0;font-size:28px;letter-spacing:-.5px;line-height:1.1;text-wrap:balance}.gi p{margin:0;font-size:17px;color:#ffe3e7;text-wrap:balance}
 .gi form{width:100%;display:flex;flex-direction:column;gap:12px}.gi input{width:100%;height:54px;border:0;border-radius:16px;padding:0 18px;font-size:18px;background:#fff;color:#1C1C1E;text-align:center}.gi input::placeholder{color:#6C6C70}
@@ -270,6 +271,7 @@ function paintTopics(){
     .sort((a,b)=>(b.pin-a.pin)||(b.last?.at||b.at)-(a.last?.at||a.at));
   S.total=0;const total=S.total=S.topics.reduce((a,t)=>a+unread(t.id),0),b=$('#dbdg');b.hidden=!total;b.textContent=total>9?'9+':total;navigator.setAppBadge?.(total).catch(()=>{});
   if(!list.length)return q?note('Nothing found','Try a different word.'):note('No topics yet','Start one for the team.',h('button',{class:'pill red',type:'button',onclick:()=>topicSheet()},'New topic'));
+  const look=JSON.stringify(list.map(t=>[t.id,t.title,t.kind,t.n,t.last?.at,S.cur===t.id]));if(look===S.look&&box.querySelector('.tp'))return;S.look=look;
   box.replaceChildren(...list.map(t=>h('button',{class:'tp'+(t.n?' un':'')+(S.cur===t.id?' sel':''),type:'button',onclick:()=>openTopic(t.id)},
     h('span',{class:'ico k-'+kind(t.kind)},ic(kind(t.kind))),
     h('span',{class:'mid'},h('span',{class:'l1'},h('b',{},t.title),t.last&&h('time',{},when(t.last.at))),
@@ -278,6 +280,8 @@ function paintTopics(){
 
 /* conversation */
 const nodes=new Map;let shown=null,sheetId=null;
+function settleIn(box,want){const keep=new Set(want);for(const c of[...box.children])if(!keep.has(c))c.remove();want.forEach((e,i)=>{if(box.children[i]!==e)box.insertBefore(e,box.children[i]||null)})}
+const intro=h('p',{class:'start'},'Messages disappear 10 seconds after you see them. Keep patient names and details out of the chat.'),days=new Map,dayEl=t=>{const k=dayName(t);if(!days.has(k))days.set(k,h('div',{class:'day'},k));return days.get(k)};
 /* messages vanish 10 seconds after they are seen */
 const LIFE=10000,clock=new Map,burnt=new Set(ls.get('burn',[]));
 const canSee=()=>!locked&&document.visibilityState==='visible'&&(WIDE.matches||$('#app').classList.contains('open'));
@@ -296,20 +300,20 @@ function paintConv(){
   $('#ct').textContent=t.title;$('#tmore').hidden=!(S.edit||(S.uid&&t.by===S.uid));
   const log=$('#log'),swap=shown!==t.id,stick=!swap&&log.scrollHeight-log.scrollTop-log.clientHeight<90;
   if(swap){nodes.clear();shown=t.id}
-  const ms=of(t.id),out=[h('p',{class:'start'},'Messages disappear 10 seconds after you see them. Keep patient names and details out of the chat.')];let prev;
+  const ms=of(t.id),out=[intro];let prev;
   for(const m of ms){
-    if(!prev||day(prev.at)!==day(m.at))out.push(h('div',{class:'day'},dayName(m.at)));
+    if(!prev||day(prev.at)!==day(m.at))out.push(dayEl(m.at));
     const same=prev&&prev.by===m.by&&m.at-prev.at<3e5&&day(prev.at)===day(m.at);
-    const sig=[m.text,m.pend,same,name(m.by),m.reName&&name(m.reName),S.uid].join('|');let n=nodes.get(m.id);
-    if(!n||n.sig!==sig){n={sig,el:bubble(m,same,!n&&!swap&&!S.seen.has(m.id))};nodes.set(m.id,n)}
-    S.seen.add(m.id);out.push(n.el);prev=m;
+    const sig=[m.text,same,name(m.by),m.reName&&name(m.reName),S.uid].join('|');let n=nodes.get(m.id);
+    if(!n||n.sig!==sig){n?.el.remove();n={sig,el:bubble(m,same,!n&&!swap&&!S.seen.has(m.id))};nodes.set(m.id,n)}
+    n.el.querySelector('.bub').classList.toggle('pend',!!m.pend);S.seen.add(m.id);out.push(n.el);prev=m;
   }
-  log.replaceChildren(...out);if(swap)log.scrollTop=0;else if(stick)log.scrollTop=log.scrollHeight;
-  io.disconnect();if(canSee())for(const m of ms)io.observe(nodes.get(m.id).el);
+  settleIn(log,out);if(swap)log.scrollTop=0;else if(stick)log.scrollTop=log.scrollHeight;
+  if(canSee())for(const m of ms)if(!clock.has(m.id)){const e=nodes.get(m.id).el;io.unobserve(e);io.observe(e)}
 }
 function bubble(m,same,fresh){
   const me=m.by===S.uid,end=clock.get(m.id),open=e=>{if(!e.target.closest('a'))msgSheet(m.id)};
-  return h('div',{'data-id':m.id,class:'row'+(me?' me':'')+(same?' same':'')+(fresh?' new':'')},
+  return h('div',{'data-id':m.id,class:'row'+(me?' me':'')+(same?' same':'')+(fresh?' new':''),onanimationend:e=>{if(e.animationName==='pop')e.currentTarget.classList.remove('new')}},
     me?null:same?h('span',{class:'av sp'}):avatar(m.by),
     h('div',{class:'col k-'+tone(m.by)},me||same?null:h('span',{class:'nm'},name(m.by)),
       h('div',{class:'bub'+(m.pend?' pend':'')+(end?' lit':''),style:end?`--el:${end-Date.now()-LIFE}ms`:null,tabindex:'0',role:'button','aria-label':`${me?'You':name(m.by)}, ${hm(m.at)}: ${m.text}`,onclick:open,onkeydown:e=>{if(e.key==='Enter'&&e.target===e.currentTarget)open(e)}},
@@ -320,7 +324,7 @@ function openTopic(id,quiet){
   $('#app').classList.add('open');if(!WIDE.matches)$('#left').inert=true;paintConv();paintTopics();if(!quiet&&WIDE.matches&&matchMedia('(pointer:fine)').matches)$('#txt').focus();
 }
 function closeTopic(){if(S.cur)S.drafts[S.cur]=$('#txt').value;S.cur=null;shown=null;$('#app').classList.remove('open');$('#left').inert=false;flap($('#logo'));if(WIDE.matches)paintConv();paintTopics()}
-const grow=()=>{const t=$('#txt');t.style.height='auto';t.style.height=Math.min(t.scrollHeight+2,132)+'px';$('#send').disabled=!t.value.trim()||!ready()};
+let typed=0;const grow=()=>{const t=$('#txt'),n=t.value.length;if(n<typed&&t.style.height)t.style.height='';typed=n;if(t.scrollHeight>t.clientHeight+2){const px=Math.min(t.scrollHeight+2,132)+'px';if(t.style.height!==px)t.style.height=px}const off=!t.value.trim()||!ready();if($('#send').disabled!==off)$('#send').disabled=off};
 function refused(e,m){toast(e?.code==='resource-exhausted'?'The chat has hit its free daily limit. It starts again tomorrow morning.':m)}
 async function send(e){
   e.preventDefault();const t=$('#txt'),v=t.value.trim(),id=S.cur;if(!v||!id||!ready())return;
@@ -385,6 +389,7 @@ function paintSet(){
   $('#own').hidden=$('#share').hidden=!(S.edit&&ready());if(page===1&&S.edit&&on)invite();if(page===1&&S.madeAt&&Date.now()-S.madeAt>828e5)invite('used');
   const ids=Object.keys(S.people).sort((a,b)=>name(a).localeCompare(name(b)));
   $('#ppl').hidden=$('#pplH').hidden=!ids.length||!ready();
+  const look=JSON.stringify([ids.map(name),ids,S.bosses,S.edit]);if(look===S.look2&&$('#ppl').firstChild)return;S.look2=look;
   $('#ppl').replaceChildren(...ids.map(id=>{const t=[avatar(id),h('span',{},name(id)+(id===S.uid?' (you)':''),S.bosses.includes(id)&&h('small',{},'Manager'))];return S.edit&&id!==S.uid?h('button',{class:'rw',type:'button',onclick:()=>personSheet(id)},t):h('div',{class:'rw'},t)}));
 }
 function personSheet(id){
@@ -521,7 +526,7 @@ async function enter(){
     added:l=>{const a=l.filter(m=>m&&m.by!==S.uid&&m.at>S.began-6e4);if(!a.length)return;const m=a.at(-1);ping();flap($('#logo'));$('#say').textContent='New message from '+name(m.by);
       if($('#pop').checked&&Notification.permission==='granted'&&(document.visibilityState!=='visible'||!document.hasFocus()))navigator.serviceWorker?.ready.then(r=>r.showNotification('Bourne staff chat',{body:'New message',icon:'icon-192.png',tag:'msg',renotify:true})).catch(()=>{})},
     topics:l=>{S.topics=l.map(x=>({id:x.id,title:str(x.title)||'Untitled',kind:x.kind,pin:x.pin===true?1:0,by:x.by,at:num(x.at)}));paint();if(S.msgs)auto()},
-    people:(p,cached)=>{S.people=p;nodes.clear();shown=null;paint();if(!cached&&!p[S.uid])out()},
+    people:(p,cached)=>{S.people=p;paint();if(!cached&&!p[S.uid])out()},
     managers:l=>{S.bosses=l;S.edit=l.includes(S.uid);paint()},
     pass:p=>{S.pass=p},
     copy:()=>wipe(false,'This sign-in is being used on another phone, so it has been removed from this one. Ask your manager to add you again.'),
@@ -534,7 +539,11 @@ function out(){if(!on)return;on=false;locked=true;Store.forget();S.code='';S.pas
 $('#popRow').hidden=!('Notification'in window)||PHONE;$('#pop').checked=ls.get('pop',false)&&window.Notification?.permission==='granted';
 $('#pop').onchange=async e=>{if(e.target.checked&&await Notification.requestPermission()!=='granted'){e.target.checked=false;toast('Pop-ups are blocked for this site in the browser settings.')}ls.set('pop',e.target.checked)};
 /* keep the message box above the phone keyboard */
-if(window.visualViewport){const fit=()=>{const k=PHONE&&innerHeight-visualViewport.height>120;$('#app').style.height=k?visualViewport.height+'px':'';if(k){scrollTo(0,0);const l=$('#log');if(document.activeElement===$('#txt'))l.scrollTop=l.scrollHeight}};visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',()=>{if(PHONE&&visualViewport.offsetTop)scrollTo(0,0)})}
+if(window.visualViewport&&PHONE){const vv=visualViewport,a=$('#app');let was='',wasH=0,due=0;
+  const fit=()=>{due=0;const k=innerHeight-vv.height>120,key=k?Math.round(vv.height)+'|'+Math.round(vv.offsetTop):'';if(key===was)return;was=key;
+    a.classList.toggle('kb',k);a.style.height=k?Math.round(vv.height)+'px':'';a.style.top=k?Math.round(vv.offsetTop)+'px':'';if(!k)scrollTo(0,0);
+    if(k&&Math.round(vv.height)!==wasH&&document.activeElement===$('#txt')){const l=$('#log');l.scrollTop=l.scrollHeight}wasH=k?Math.round(vv.height):0};
+  const soon=()=>{due||=requestAnimationFrame(fit)};vv.addEventListener('resize',soon);vv.addEventListener('scroll',soon)}
 
 async function start(){
   const c=clean(decodeURIComponent(location.hash.slice(1)));hashCode=c;const gone=ls.get('gone',null);
