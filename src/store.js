@@ -93,7 +93,7 @@ export async function addRoom(title,who,id){const n=id?D('rooms',id):doc(C('room
 export const editRoom=(id,title,who)=>updateDoc(D('rooms',id),{title,who:[...new Set([uid,...who])]});
 export const delRoom=id=>deleteDoc(D('rooms',id));
 // turns a secret topic everyone could see into a hidden room with only this person in it
-export const adopt=t=>{const w=writeBatch(db);w.set(D('rooms',t.id),room(t.title,[]));w.delete(D('topics',t.id));return w.commit()};
+export const adopt=t=>{const w=writeBatch(db);w.set(D('rooms',t.id),room(t.id==='secret'?'Glitch':t.title,[]));w.delete(D('topics',t.id));return w.commit()};
 export const editTopic=(id,t)=>updateDoc(D('topics',id),t);
 export const delTopic=id=>deleteDoc(D('topics',id));
 export const setName=name=>updateDoc(D('members',uid),{name});

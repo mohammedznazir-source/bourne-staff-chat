@@ -267,7 +267,7 @@ const ready=()=>!!S.uid;
 const inRoom=t=>t?.who?t.who.filter(id=>S.people[id]):Object.keys(S.people);
 const merge=()=>{if(!S.plain)return;S.topics=[...S.plain.filter(t=>t.kind!=='lock'),...(S.rooms||[])]};
 /* the person who set the chat up gets the secret room, hidden, with only them in it to start with */
-const adopting=new Set;function adopt(){if(!S.founder||!S.edit||!S.plain||!S.rooms)return;const old=S.plain.filter(t=>t.kind==='lock');for(const t of old)if(!adopting.has(t.id)){adopting.add(t.id);Store.adopt(t).catch(()=>{})}if(!ls.get('room',false)){ls.set('room',true);if(!old.length&&!S.rooms.length)Store.addRoom('Secret room',[],'secret').catch(()=>{})}}
+const adopting=new Set;function adopt(){if(!S.founder||!S.edit||!S.plain||!S.rooms)return;const old=S.plain.filter(t=>t.kind==='lock');for(const t of old)if(!adopting.has(t.id)){adopting.add(t.id);Store.adopt(t).catch(()=>{})}const g=S.rooms.find(t=>t.id==='secret'&&t.title==='Secret room');if(g&&!adopting.has('name')){adopting.add('name');Store.editRoom(g.id,'Glitch',g.who).catch(()=>{})}if(!ls.get('room',false)){ls.set('room',true);if(!old.length&&!S.rooms.length)Store.addRoom('Glitch',[],'secret').catch(()=>{})}}
 function status(t,c){const l=$('#live');l.textContent=t;l.className=c||''}
 function text(s){const out=[];let i=0;for(const m of s.matchAll(/https:\/\/[^\s<>"']+/g)){out.push(s.slice(i,m.index),h('a',{href:m[0],target:'_blank',rel:'noopener'},m[0]));i=m.index+m[0].length}out.push(s.slice(i));return out}
 
@@ -286,13 +286,13 @@ function paintTopics(){
   box.replaceChildren(...list.map(t=>h('button',{class:'tp'+(t.n?' un':'')+(S.cur===t.id?' sel':''),type:'button',onclick:()=>openTopic(t.id)},
     h('span',{class:'ico k-'+kind(t.kind)},ic(kind(t.kind))),
     h('span',{class:'mid'},h('span',{class:'l1'},h('b',{},t.title),t.last&&h('time',{},when(t.last.at))),
-      h('span',{class:'l2'},h('span',{},t.n?t.n+(t.kind==='lock'?' secret':' new')+' message'+(t.n>1?'s':''):t.kind==='lock'?'Press and hold to read, once':'No new messages'),t.n?h('span',{class:'bdg','aria-label':t.n+' unread'},t.n>9?'9+':String(t.n)):null)))));
+      h('span',{class:'l2'},h('span',{},t.n?t.n+' new'+' message'+(t.n>1?'s':''):'No new messages'),t.n?h('span',{class:'bdg','aria-label':t.n+' unread'},t.n>9?'9+':String(t.n)):null)))));
 }
 
 /* conversation */
 const nodes=new Map;let shown=null,sheetId=null;
 function settleIn(box,want){const keep=new Set(want);for(const c of[...box.children])if(!keep.has(c))c.remove();want.forEach((e,i)=>{if(box.children[i]!==e)box.insertBefore(e,box.children[i]||null)})}
-const intro=h('p',{class:'start'},'Messages disappear 10 seconds after you see them. Keep patient names and details out of the chat.'),introS=h('p',{class:'start'},'Press and hold a message to read it. You can only do it once, then it is gone.'),days=new Map,dayEl=t=>{const k=dayName(t);if(!days.has(k))days.set(k,h('div',{class:'day'},k));return days.get(k)};
+const days=new Map,dayEl=t=>{const k=dayName(t);if(!days.has(k))days.set(k,h('div',{class:'day'},k));return days.get(k)};
 /* messages vanish 10 seconds after they are seen */
 const LIFE=10000,clock=new Map,burnt=new Set(ls.get('burn',[]));
 const canSee=()=>!locked&&document.visibilityState==='visible'&&(WIDE.matches||$('#app').classList.contains('open'));
@@ -311,7 +311,7 @@ function paintConv(){
   $('#ct').textContent=t.title;$('#tmore').hidden=!(t.who||S.edit||(S.uid&&t.by===S.uid));
   const log=$('#log'),swap=shown!==t.id,stick=!swap&&log.scrollHeight-log.scrollTop-log.clientHeight<90;
   if(swap){nodes.clear();shown=t.id}
-  const ms=of(t.id),lockRoom=t.kind==='lock',out=[lockRoom?introS:intro];if(lockRoom){const o=inRoom(t).filter(x=>x!==S.uid).map(name),w='Press and hold a message to read it. You can only do it once, then it is gone. '+(o.length?'Only you and '+(o.length>1?o.slice(0,-1).join(', ')+' and '+o.at(-1):o[0])+' can see this room.':'Only you can see this room. Tap the three dots to choose people.');if(introS.textContent!==w)introS.textContent=w}$('#conv').classList.toggle('sec',lockRoom);$('#txt').maxLength=lockRoom?400:2000;$('#txt').placeholder=lockRoom?'Secret message':'Message the team';let prev;
+  const ms=of(t.id),lockRoom=t.kind==='lock',out=[];$('#conv').classList.toggle('sec',lockRoom);$('#txt').maxLength=lockRoom?400:2000;$('#txt').placeholder=lockRoom?'Message':'Message the team';let prev;
   for(const m of ms){
     if(!prev||day(prev.at)!==day(m.at))out.push(dayEl(m.at));
     const same=prev&&prev.by===m.by&&m.at-prev.at<3e5&&day(prev.at)===day(m.at);
@@ -336,7 +336,7 @@ function press(m,el,e){
 }
 function release(quiet){
   const p=peek;if(!p)return;clearTimeout(p.t);clearTimeout(p.max);p.el.classList.remove('press');$('#peek').hidden=true;$('#peek p').textContent='';$('#peek b').textContent='';peek=null;
-  if(p.shown)burn(p.id);else if(quiet!==true&&Date.now()-p.from<320&&!locked)toast('Press and hold to read it. You can only do it once.');
+  if(p.shown)burn(p.id);
 }
 for(const ev of['pointerup','pointercancel','touchend','touchcancel'])addEventListener(ev,()=>release(ev.endsWith('cancel')));
 addEventListener('pointermove',e=>{if(peek&&!peek.shown&&Math.hypot(e.clientX-peek.x,e.clientY-peek.y)>12){const p=peek;clearTimeout(p.t);p.el.classList.remove('press');peek=null}});
@@ -395,7 +395,7 @@ function topicSheet(t){
     h('button',{class:'pill red'},t?'Save':'Start topic')));
 }
 function roomSheet(t,title){
-  const ti=h('input',{id:'rTitle',maxlength:'40',required:true,placeholder:'Secret room',value:t?t.title:title||''}),ids=Object.keys(S.people).filter(id=>id!==S.uid).sort((a,b)=>name(a).localeCompare(name(b)));let busy=false;
+  const ti=h('input',{id:'rTitle',maxlength:'40',required:true,placeholder:'Glitch',value:t?t.title:title||''}),ids=Object.keys(S.people).filter(id=>id!==S.uid).sort((a,b)=>name(a).localeCompare(name(b)));let busy=false;
   const rows=ids.map(id=>h('label',{class:'rw'},avatar(id),h('span',{},name(id)),h('input',{class:'sw',type:'checkbox',role:'switch',value:id,checked:!!t?.who.includes(id)})));
   sheet(t?'Edit secret room':'New secret room',h('form',{onsubmit:async e=>{e.preventDefault();const n=ti.value.trim();if(!n||busy)return;busy=true;const who=[...e.target.querySelectorAll('.sw:checked')].map(x=>x.value);
     try{if(t){await Store.editRoom(t.id,n,who);done();toast('Room updated')}else{const id=await Store.addRoom(n,who);done();setTimeout(()=>openTopic(id),300)}}catch(x){busy=false;refused(x,'That did not save. Try again.')}}},
