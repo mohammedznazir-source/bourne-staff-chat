@@ -1,6 +1,6 @@
 rules_version = '2';
 // Bourne staff chat. Nobody can read or write anything until they have joined with the
-// code in the QR and the staff passcode (both kept in secret/invite, never in the app's public files).
+// one-use code from a manager's QR and the staff passcode. Neither is ever in the app's public files.
 service cloud.firestore {
   match /databases/{database}/documents {
     function at(c, id) { return /databases/$(database)/documents/$(c)/$(id); }
@@ -19,7 +19,7 @@ service cloud.firestore {
       allow create: if signedIn() && inc().keys().hasOnly(['ready']) && inc().ready == true
         && getAfter(at('secret', 'invite')).data.by == request.auth.uid;
     }
-    // The join code. Created once, by whoever sets the chat up; managers can change it.
+    // The staff passcode. Created once, by whoever sets the chat up; managers can change it.
     match /secret/invite {
       allow get: if member();
       allow create: if signedIn() && inc().keys().hasOnly(['code', 'pass', 'by']) && str(inc().code, 12, 40) && pin(inc().pass)
@@ -38,10 +38,30 @@ service cloud.firestore {
       allow list: if member();
       allow create: if mine(id) && inc().keys().hasOnly(['name', 'code', 'at']) && str(inc().name, 1, 30) && inc().at is int
         && (exists(at('secret', 'invite'))
-          ? inc().code == get(at('secret', 'invite')).data.code && get(at('tries', id)).data.pass == get(at('secret', 'invite')).data.pass
+          ? inc().code.matches('^[A-Z0-9]{12}$')
+            && get(at('tries', id)).data.pass == get(at('secret', 'invite')).data.pass
+            && get(at('invites', inc().code)).data.used == '' && getAfter(at('invites', inc().code)).data.used == id
+            && request.time.toMillis() - get(at('invites', inc().code)).data.at < 86400000
           : getAfter(at('secret', 'invite')).data.by == id && inc().code == getAfter(at('secret', 'invite')).data.code);
       allow update: if member() && mine(id) && changed().hasOnly(['name']) && str(inc().name, 1, 30);
-      allow delete: if boss() && !mine(id);
+      allow delete: if mine(id) || boss();
+    }
+    // Join codes: made by a manager, good for one phone, for 24 hours.
+    match /invites/{code} {
+      allow get: if boss();
+      allow create: if boss() && code.matches('^[A-Z0-9]{12}$') && inc().keys().hasOnly(['by', 'at', 'used'])
+        && inc().by == request.auth.uid && inc().used == '' && inc().at is int && inc().at <= request.time.toMillis() + 600000;
+      allow update: if signedIn() && resource.data.used == '' && changed().hasOnly(['used']) && inc().used == request.auth.uid
+        && !exists(at('members', request.auth.uid)) && existsAfter(at('members', request.auth.uid));
+      allow delete: if boss();
+    }
+    // One phone per person: the key changes every time the app is opened, and only the phone holding the
+    // latest key can change it. A copy of the app's data on a second phone (an iCloud restore) falls behind.
+    match /devices/{id} {
+      allow get: if mine(id) && member();
+      allow create: if mine(id) && member() && inc().keys().hasOnly(['tok', 'prev']) && str(inc().tok, 16, 64);
+      allow update: if mine(id) && member() && inc().keys().hasOnly(['tok', 'prev']) && str(inc().tok, 16, 64) && inc().prev == resource.data.tok;
+      allow delete: if mine(id) || boss();
     }
     // Passcode guesses: each one is counted before it is checked, 20 per person at most.
     match /tries/{id} {
@@ -77,6 +97,7 @@ service cloud.firestore {
     }
     match /reads/{id} {
       allow get: if mine(id) && member();
+      allow delete: if mine(id) || boss();
       allow create, update: if mine(id) && member() && inc().keys().hasOnly(['read']) && inc().read is map && inc().read.size() <= 300;
     }
   }

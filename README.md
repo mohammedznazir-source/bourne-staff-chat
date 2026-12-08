@@ -4,7 +4,7 @@ Installable staff chat for Bourne Pharmacy, with a Chat page and a Settings page
 Live at https://mohammedznazir-source.github.io/bourne-staff-chat/
 
 Messages are kept in the Firebase project `bourne-staff-chat` (Firestore, London), never in this repository.
-The join code and staff passcode are only in the database.
+Join codes and the staff passcode are only in the database. Each join code works once, on one phone, for 24 hours.
 
 ## Updating it
 

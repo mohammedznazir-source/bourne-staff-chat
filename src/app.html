@@ -130,16 +130,16 @@ h1{margin:0;font-size:34px;font-weight:700;letter-spacing:-.6px;line-height:1.1}
 </style>
 <section class="page" id="p-set" aria-label="Settings"><div class="in">
 <div class="hd"><h1>Settings</h1></div>
-<div class="qr"><h2>Scan to join the staff chat</h2><div class="code" id="code" role="img" aria-label="QR code that opens the staff chat"></div><p>Scan, then type the staff passcode.<b>Join code <span id="link"></span></b></p></div>
-<div class="btns"><button class="pill" id="bigQr" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full screen</button><button class="pill" id="copy" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2"/></svg>Copy link</button><button class="pill" id="poster" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/></svg>Save poster</button></div>
+<div id="share" hidden style="display:flex;flex-direction:column;gap:16px"><div class="qr"><h2>Add someone</h2><div class="code" id="code" role="img" aria-label="QR code that opens the staff chat"></div><p>Works once, on one phone, for 24 hours.<b>Join code <span id="link"></span></b></p></div>
+<div class="btns"><button class="pill" id="bigQr" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full screen</button><button class="pill" id="copy" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.500 8L12 3.500 16.500 8M6 12H5v8h14v-8h-1"/></svg>Send link</button><button class="pill" id="newQr" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.300-5.600"/><path d="M20 4v5h-5"/></svg>New code</button></div></div>
 <h2 class="gh">You</h2>
-<form class="grp" id="meForm"><div class="rw"><label for="myName">Name</label><input id="myName" type="text" maxlength="30" autocomplete="name" placeholder="How staff see you" disabled></div></form>
+<form class="grp" id="meForm"><div class="rw"><label for="myName">Name</label><input id="myName" type="text" maxlength="30" autocomplete="off" placeholder="How staff see you" disabled></div></form>
 <h2 class="gh">Alerts</h2>
 <div class="grp"><label class="rw"><span>Sound for new messages</span><input class="sw" id="snd" type="checkbox" role="switch"></label><label class="rw" id="popRow" hidden><span>Pop-up alerts<small>While the app is open in the background</small></span><input class="sw" id="pop" type="checkbox" role="switch"></label></div>
 <h2 class="gh">This device</h2>
 <div class="grp"><button class="rw act" id="inst" type="button" hidden><span>Install the app</span></button><button class="rw act" id="lockNow" type="button"><span>Lock now</span></button></div>
 <h2 class="gh" id="pplH" hidden>In the chat</h2><div class="grp" id="ppl" hidden></div>
-<div id="own" hidden style="display:flex;flex-direction:column;gap:16px"><h2 class="gh">Manager</h2><div class="grp"><button class="rw act" id="chPass" type="button"><span>Change the staff passcode</span></button><button class="rw act" id="newQr" type="button"><span>Make a new QR code</span></button><button class="rw act" id="clear" type="button"><span>Clear messages older than 90 days</span></button></div></div>
+<div id="own" hidden style="display:flex;flex-direction:column;gap:16px"><h2 class="gh">Manager</h2><div class="grp"><button class="rw act" id="chPass" type="button"><span>Change the staff passcode</span></button><button class="rw act" id="clear" type="button"><span>Clear messages older than 90 days</span></button></div></div>
 </div></section>
 </div>
 <nav id="dock" aria-label="Main">
@@ -166,6 +166,8 @@ h1{margin:0;font-size:34px;font-weight:700;letter-spacing:-.6px;line-height:1.1}
 .me .bub{border-radius:20px;border-bottom-right-radius:6px;background:linear-gradient(180deg,#B8203A,#9A1025);color:#fff}
 .bub a{color:inherit}.bub time{font-size:13px;color:var(--mut);margin-left:10px;white-space:nowrap}.me .bub time{color:#ffd9de}
 .bub.pend{opacity:.65}
+.bub,.excerpt,.tp,#rep{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.old{align-self:center;min-height:44px;padding:0 16px;color:var(--redink);font-weight:600}
 .quo{display:block;margin:0 0 6px;padding:5px 10px;border-radius:10px;background:var(--fill);font-size:14px;line-height:1.3}.quo b{display:block}.me .quo{background:#ffffff26}
 .lk{margin:-6px 8px 0;padding:2px 9px 2px 7px;min-height:26px;border-radius:13px;background:var(--card);border:2px solid var(--bg);display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:var(--mut);z-index:1}.lk.on{color:var(--redink)}
 .new{animation:pop .34s var(--ios)}@keyframes pop{from{transform:translateY(14px) scale(.94);opacity:0}}
@@ -283,6 +285,7 @@ function paintConv(){
   const log=$('#log'),swap=shown!==t.id,stick=swap||log.scrollHeight-log.scrollTop-log.clientHeight<90;
   if(swap){nodes.clear();shown=t.id}
   const ms=of(t.id),out=[h('p',{class:'start'},ms.length?'Keep patient names and details out of the chat.':'No messages in '+t.title+' yet. Keep patient names and details out of the chat.')];let prev;
+  if(S.more)out[0]=h('button',{class:'old',type:'button',onclick:()=>Store.more()},'Show earlier messages');
   for(const m of ms){
     if(!prev||day(prev.at)!==day(m.at))out.push(h('div',{class:'day'},dayName(m.at)));
     const same=prev&&prev.by===m.by&&m.at-prev.at<3e5&&day(prev.at)===day(m.at),likes=Object.keys(m.likes||{}).filter(k=>m.likes[k]===true);
@@ -328,7 +331,6 @@ function msgSheet(id){
   sheet(mine?'Your message':name(m.by),h('div',{class:'st'},h('div',{class:'excerpt'},m.text),h('div',{class:'grp'},
     h('button',{class:'rw act',type:'button',onclick:()=>{done();like(m)}},h('span',{},on?'Remove thumbs up':'Thumbs up')),
     h('button',{class:'rw act',type:'button',onclick:()=>{done();S.rep=m;$('#rep').hidden=false;$('#rep span').textContent='Replying to '+(mine?'yourself':name(m.by))+': '+m.text;$('#txt').focus()}},h('span',{},'Reply')),
-    h('button',{class:'rw act',type:'button',onclick:()=>{done();navigator.clipboard.writeText(m.text).then(()=>toast('Copied'),()=>toast('Could not copy'))}},h('span',{},'Copy')),
     mine||S.edit?h('button',{class:'rw act',type:'button',onclick:()=>ask('Delete message?','It goes for everyone.','Delete',()=>Store.del(m.id))},h('span',{},'Delete')):null)));
 }
 function ask(title,body,yes,run){sheet(title,h('div',{class:'st'},h('p',{},body),h('button',{class:'pill red',type:'button',onclick:async e=>{e.target.disabled=true;try{await run();done()}catch{done();toast('That did not work. Try again.')}}},yes),h('button',{class:'pill soft',type:'button',onclick:done},'Cancel')))}
@@ -365,30 +367,24 @@ function qrSvg(url){
 function paintQr(){
   if(!S.code)return;S.url=HOME+'#'+S.code;$('#code').innerHTML=$('#full .w').innerHTML=qrSvg(S.url);$('#link').textContent=S.code.match(/.{1,4}/g).join('-');
 }
-async function poster(){
-  const W=1240,H=1754,cv=h('canvas',{width:W,height:H}),x=cv.getContext('2d'),img=new Image;img.src=ICON;await img.decode();
-  const g=x.createRadialGradient(W/2,H*.36,40,W/2,H*.36,H*.75);[[0,'#C8203A'],[.4,'#9A0F26'],[.85,'#5E0613'],[1,'#3E030C']].forEach(s=>g.addColorStop(...s));x.fillStyle=g;x.fillRect(0,0,W,H);
-  x.drawImage(img,W/2-120,120,240,240);x.fillStyle='#fff';x.textAlign='center';const f=(w,s)=>x.font=`${w} ${s}px -apple-system,"Segoe UI",system-ui,sans-serif`;
-  f(700,92);x.fillText('Bourne staff chat',W/2,490);
-  const B=860,bx=(W-B)/2,by=560;x.beginPath();x.roundRect(bx,by,B,B,64);x.fill();
-  const{n,c,hole,cells,eyes}=layout(S.url),u=(B-110)/(n+4),ox=bx+55+2*u,oy=by+55+2*u,R=(a,b,w,r)=>{x.beginPath();x.roundRect(ox+a*u,oy+b*u,w*u,w*u,r*u)};
-  x.fillStyle=x.strokeStyle=RED;x.lineWidth=u;cells.forEach(([a,b])=>{R(a,b,1,.2);x.fill()});eyes.forEach(([a,b])=>{R(a+.5,b+.5,6,1.7);x.stroke();R(a+2,b+2,3,.9);x.fill()});
-  x.drawImage(img,ox+(c-hole)*u,oy+(c-hole)*u,hole*2*u,hole*2*u);
-  x.fillStyle='#fff';f(600,54);x.fillText('Scan with your phone camera,',W/2,1530);x.fillText('then type the staff passcode',W/2,1600);
-  return new Promise(r=>cv.toBlob(r,'image/png'));
+let offInv=null,making=false;
+async function invite(replace){
+  if(!S.edit||making||(S.code&&!replace))return;making=true;
+  try{const c=await Store.newInvite(replace===true?S.code:null);S.code=c;S.madeAt=Date.now();paintQr();offInv?.();offInv=Store.watchInvite(c,id=>{if(S.code!==c)return;setTimeout(()=>{toast(name(id)+' has joined. Here is a fresh code.');if($('#full').open)$('#full').close();invite('used')},600)})}
+  catch(x){toast(tidy(x)||'Could not make a code. Try again.')}making=false;
 }
 
 /* settings */
 function paintSet(){
   const i=$('#myName');i.disabled=!ready()||!S.uid;if(document.activeElement!==i&&S.uid){const n=name(S.uid);i.value=n==='Someone'?'':n}
-  $('#own').hidden=!(S.edit&&ready());
+  $('#own').hidden=$('#share').hidden=!(S.edit&&ready());if(page===1&&S.edit&&on)invite();if(page===1&&S.madeAt&&Date.now()-S.madeAt>828e5)invite('used');
   const ids=Object.keys(S.people).sort((a,b)=>name(a).localeCompare(name(b)));
   $('#ppl').hidden=$('#pplH').hidden=!ids.length||!ready();
   $('#ppl').replaceChildren(...ids.map(id=>{const t=[avatar(id),h('span',{},name(id)+(id===S.uid?' (you)':''),S.bosses.includes(id)&&h('small',{},'Manager'))];return S.edit&&id!==S.uid?h('button',{class:'rw',type:'button',onclick:()=>personSheet(id)},t):h('div',{class:'rw'},t)}));
 }
 function personSheet(id){
   sheet(name(id),h('div',{class:'grp'},S.bosses.includes(id)?null:h('button',{class:'rw act',type:'button',onclick:()=>ask('Make '+name(id)+' a manager?','Managers can delete any message, remove people and change the passcode.','Make manager',()=>Store.makeManager(id))},h('span',{},'Make a manager')),
-    h('button',{class:'rw act',type:'button',onclick:()=>ask('Remove '+name(id)+'?','They lose the chat straight away. The QR code changes too, so a new poster is needed. Change the passcode as well if they know it.','Remove',()=>Store.remove(id))},h('span',{},'Remove from the chat'))));
+    h('button',{class:'rw act',type:'button',onclick:()=>ask('Remove '+name(id)+'?','They lose the chat straight away and cannot get back in unless you add them again.','Remove',()=>Store.remove(id))},h('span',{},'Remove from the chat'))));
 }
 async function saveName(e){e?.preventDefault();const v=$('#myName').value.trim();if(!v||!ready()||!S.uid||v===name(S.uid))return;try{await Store.setName(v);toast('Name saved')}catch(x){refused(x,'Name not saved. Try again.')}if(e)$('#myName').blur()}
 async function clearOld(){
@@ -401,7 +397,7 @@ function ping(){if(!$('#snd').checked||ac?.state!=='running')return;[[880,0],[11
 /* moving between the two pages: swipe or dock */
 const pages=$('#pages');let page=0;
 function go(i,smooth=true){pages.scrollTo({left:i*pages.clientWidth,behavior:smooth&&!RM.matches?'smooth':'instant'})}
-pages.addEventListener('scroll',()=>{const p=Math.max(0,Math.min(1,pages.scrollLeft/(pages.clientWidth||1)));$('#left').style.setProperty('--p',p.toFixed(3));const i=Math.round(p);if(i!==page){page=i;flap($('#logo'));[0,1].forEach(k=>{const b=$('#d'+k);k===i?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')})}},{passive:true});
+pages.addEventListener('scroll',()=>{const p=Math.max(0,Math.min(1,pages.scrollLeft/(pages.clientWidth||1)));$('#left').style.setProperty('--p',p.toFixed(3));const i=Math.round(p);if(i!==page){page=i;if(i===1)paintSet();flap($('#logo'));[0,1].forEach(k=>{const b=$('#d'+k);k===i?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')})}},{passive:true});
 let pw=0;const ro=new ResizeObserver(()=>{if(pages.clientWidth!==pw){pw=pages.clientWidth;go(page,false)}});ro.observe(pages);
 $('#d0').onclick=()=>go(0);$('#d1').onclick=()=>go(1);
 let sx=null;$('#conv').addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX<40?t.clientX:null},{passive:true});$('#conv').addEventListener('touchend',e=>{if(sx!==null&&!WIDE.matches&&e.changedTouches[0].clientX-sx>80)closeTopic();sx=null},{passive:true});
@@ -414,10 +410,8 @@ $('#rep .x').onclick=()=>{S.rep=null;$('#rep').hidden=true};$('#q').oninput=e=>{
 $('#meForm').onsubmit=saveName;$('#myName').onblur=()=>saveName();$('#snd').checked=ls.get('snd',true);$('#snd').onchange=e=>{ls.set('snd',e.target.checked);wake();ping()};
 $('#sheet').onclick=e=>{if(e.target===e.currentTarget){const r=e.currentTarget.getBoundingClientRect();if(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right)done()}};
 $('#bigQr').onclick=()=>S.url&&$('#full').showModal();$('#full button').onclick=()=>$('#full').close();
-$('#copy').onclick=()=>S.url&&navigator.clipboard.writeText(S.url).then(()=>toast('Link copied'),()=>toast('Could not copy the link.'));
-$('#poster').onclick=async()=>{if(!S.url)return;const b=await poster(),f=new File([b],'Bourne staff chat poster.png',{type:'image/png'});
-  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))return navigator.share({files:[f]}).catch(()=>{});const u=URL.createObjectURL(b);h('a',{href:u,download:f.name}).click();setTimeout(()=>URL.revokeObjectURL(u),9000)};
-$('#newQr').onclick=()=>ask('Make a new QR code?','The old code and any printed poster stop working. People already in the chat stay in.','Make a new code',()=>Store.newInvite());
+$('#copy').onclick=()=>{if(!S.url)return;const t='Join the Bourne staff chat on your phone. This link works once, for 24 hours:';if(navigator.share)navigator.share({text:t,url:S.url}).catch(()=>{});else navigator.clipboard.writeText(t+' '+S.url).then(()=>toast('Link copied'),()=>toast('Could not copy the link.'))};
+$('#newQr').onclick=()=>invite(true);
 $('#chPass').onclick=()=>choosePass(p=>Store.setPass(p).then(()=>toast('Passcode changed. Tell the team the new one.'),()=>toast('Passcode not changed. Try again.')),true);
 $('#lockNow').onclick=()=>lock();
 $('#clear').onclick=()=>ask('Clear old messages?','Every message older than 90 days goes, for everyone. This cannot be undone.','Clear messages',clearOld);
@@ -432,7 +426,20 @@ const tidy=e=>e?.code==='resource-exhausted'?'The chat has hit its free daily li
 /* staff passcode: only a scrambled copy is kept on the device */
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 async function scramble(pin,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:150000},k,256))}
-async function keepPass(pin){const o=ls.get('pin');if(o&&await scramble(pin,o.s)===o.h)return;const s=hex(crypto.getRandomValues(new Uint8Array(12)));ls.set('pin',{s,h:await scramble(pin,s)})}
+const WIPE={s:'857dba513b985d47cce98d99',h:'e22f4b7e1f2e261aba8104b00b3d877f9e10121bcfda0e7eb7b401a6e2d85311'};
+const isWipe=async p=>await scramble(p,WIPE.s)===WIPE.h;
+const within=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no({code:'unavailable'}),ms))]);
+let hashCode='';
+/* clears this phone: sign-in, saved data and the offline copy of the app */
+async function wipe(leave,why){
+  padKey=null;on=false;locked=true;Store.stop();document.title='Removed';
+  const cover=h('div',{id:'cover',style:'position:fixed;inset:0;z-index:99;background:#fff;color:#444;display:grid;place-content:center;text-align:center;padding:32px;font-size:17px'});document.body.append(cover);
+  for(const q of['#gate','#app','#sheet','#full','#splash','#toast','#say'])$(q)?.remove();
+  await Store.wipe(leave);
+  try{for(const k of await caches.keys())await caches.delete(k);for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister()}catch{}
+  navigator.clearAppBadge?.().catch(()=>{});
+  ls.set('gone',{c:hashCode,why:why||''});cover.textContent=why||'This app has been removed.';if(navigator.onLine)location.replace(location.pathname);
+}
 
 /* the red screen in front of the app */
 function gate(...kids){const g=$('#gate');g.hidden=false;$('#app').inert=true;g.firstElementChild.replaceChildren($('#lg').content.cloneNode(true),...kids.filter(Boolean));flap(g.querySelector('.logo'));ungate.splash();$('#app').style.visibility='hidden';for(const d of document.querySelectorAll('dialog[open]'))d.close()}
@@ -448,19 +455,25 @@ function keypad(title,sub,run,extra){
 }
 function choosePass(then,back){
   const again=first=>keypad('Type it again','To make sure it is right.',async p=>{if(p!==first){ask1('They did not match. Start again.');return}padKey=null;if(back)ungate();await then(p)});
-  const ask1=m=>keypad(back?'New staff passcode':'Choose the staff passcode',m||'6 numbers. Everyone in the chat uses it.',async p=>{if(/^(\d)\1+$/.test(p)||'0123456789'.includes(p)||'9876543210'.includes(p))return'Too easy to guess. Pick another.';again(p)},back&&h('button',{class:'t',type:'button',onclick:()=>{padKey=null;ungate()}},'Cancel'));
+  const ask1=m=>keypad(back?'New staff passcode':'Choose the staff passcode',m||'6 numbers. Everyone in the chat uses it.',async p=>{if(await isWipe(p))return'That one cannot be used. Pick another.';if(/^(\d)\1+$/.test(p)||'0123456789'.includes(p)||'9876543210'.includes(p))return'Too easy to guess. Pick another.';again(p)},back&&h('button',{class:'t',type:'button',onclick:()=>{padKey=null;ungate()}},'Cancel'));
   ask1();
 }
-let tries=0,wait=0;
 function unlock(){
+  let got=Store.pass();got.catch(()=>{});
   keypad('Enter the staff passcode','',async p=>{
-    if(Date.now()<wait)return`Wait ${Math.ceil((wait-Date.now())/1000)} seconds, then try again.`;
-    const o=ls.get('pin');if(o&&await scramble(p,o.s)===o.h){tries=0;padKey=null;enter();return}
-    if(++tries%5===0){wait=Date.now()+30000*(tries/5);return'Too many tries. Wait a moment, then try again.'}return'Wrong passcode. Try again.'});
+    const w=await isWipe(p);let right;
+    try{right=await within(got,w?1500:12000)}catch(x){if(w){wipe(true);return}if(x?.code==='permission-denied'){padKey=null;on=true;out();return}got=Store.pass();got.catch(()=>{});return tidy(x)||'No connection. Check the internet and try again.'}
+    if(w&&p!==right){wipe(true);return}
+    const t=ls.get('tries',{n:0,to:0});if(Date.now()<t.to)return`Wait ${Math.ceil((t.to-Date.now())/1000)} seconds, then try again.`;
+    if(right&&p===right){
+      try{if(!await Store.claim()){wipe(false,'This sign-in is being used on another phone, so it has been removed from this one. Ask your manager to add you again.');return}}catch(x){return tidy(x)||'No connection. Check the internet and try again.'}
+      ls.set('tries',{n:0,to:0});padKey=null;enter();return}
+    t.n++;if(t.n%5===0)t.to=Date.now()+3e4*(t.n/5);ls.set('tries',t);got=Store.pass();got.catch(()=>{});return t.n%5===0?'Too many tries. Wait a moment, then try again.':'Wrong passcode. Try again.'});
 }
 let locked=true,away=0;
 function lock(){if(locked||!S.uid)return;locked=true;$('#txt').blur();unlock()}
 document.addEventListener('visibilitychange',()=>{
+  if(PHONE&&$('#splash')){$('#splash').style.transition='none';$('#splash').classList.toggle('gone',document.visibilityState!=='hidden')}
   if(document.visibilityState==='hidden'){away=Date.now();return}
   if(!locked&&away&&Date.now()-away>3e5)lock();else if(!locked)paintConv();fresh();
 });
@@ -468,17 +481,17 @@ document.addEventListener('visibilitychange',()=>{
 async function fresh(){try{const t=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(t&&t!==V&&t.length<30&&sessionStorage.getItem('bsc-v')!==t&&!$('#txt').value){sessionStorage.setItem('bsc-v',t);location.reload()}}catch{}}
 
 function joinScreen(msg){
-  const saved=clean(ls.get('invite','')),n=h('input',{id:'jName',maxlength:'30',required:true,placeholder:'Your name',autocomplete:'name','aria-label':'Your name'}),c=h('input',{id:'jCode',maxlength:'20',placeholder:'Join code',autocomplete:'off',autocapitalize:'characters','aria-label':'Join code'});
-  gate(h('h2',{},'Join the staff chat'),h('p',{class:msg?'err':'',role:'alert'},msg||(saved?'Type your name so the team knows it is you.':'Scan the QR code in the pharmacy, or type the join code under it.')),
+  const saved=clean(ls.get('invite','')),n=h('input',{id:'jName',maxlength:'30',required:true,placeholder:'Your name',autocomplete:'off','aria-label':'Your name'}),c=h('input',{id:'jCode',maxlength:'20',placeholder:'Join code',autocomplete:'off',autocapitalize:'characters','aria-label':'Join code'});
+  gate(h('h2',{},'Join the staff chat'),h('p',{class:msg?'err':'',role:'alert'},msg||(saved?'Type your name so the team knows it is you.':'Ask your manager to show you a QR code to scan, or type the join code under it.')),
     h('form',{onsubmit:e=>{e.preventDefault();const code=saved||clean(c.value),nm=n.value.trim();if(!nm)return;if(code.length<12)return joinScreen('That join code is too short. It has 12 letters and numbers.');
-      keypad('Enter the staff passcode','Ask your manager if you do not have it.',async p=>{try{await Store.join(code,nm,p);await keepPass(p);ls.set('invite','');padKey=null;enter()}catch(x){const t=tidy(x);if(t)return t;if(x?.code==='too-many'){padKey=null;joinScreen('Too many tries. Ask your manager for help.');return}return'The passcode or join code is wrong. Try again.'}},
+      keypad('Enter the staff passcode','Ask your manager if you do not have it.',async p=>{if(await isWipe(p)){wipe(true);return}try{await Store.join(code,nm,p);await Store.claim();ls.set('invite','');ls.set('gone',null);padKey=null;enter()}catch(x){const t=tidy(x);if(t)return t;if(x?.code==='too-many'){padKey=null;joinScreen('Too many tries. Ask your manager for help.');return}return'Wrong passcode, or the join code has already been used.'}},
         h('button',{class:'t',type:'button',onclick:()=>{padKey=null;joinScreen()}},'Back'))}},n,saved?null:c,h('button',{class:'pill'},'Continue')),
     saved?h('button',{class:'ln',type:'button',onclick:()=>{ls.set('invite','');joinScreen()}},'Use a different join code'):null);
 }
 function setupScreen(msg){
-  const n=h('input',{id:'sName',maxlength:'30',required:true,placeholder:'Your name',autocomplete:'name','aria-label':'Your name'});
+  const n=h('input',{id:'sName',maxlength:'30',required:true,placeholder:'Your name',autocomplete:'off','aria-label':'Your name'});
   gate(h('h2',{},'Set up the staff chat'),h('p',{class:msg?'err':'',role:'alert'},msg||'You will be the manager. Next, choose the passcode.'),
-    h('form',{onsubmit:e=>{e.preventDefault();const nm=n.value.trim();if(nm)choosePass(async p=>{gate(h('h2',{},'Setting up'),h('p',{},'One moment.'));try{await Store.setUp(nm,p);await keepPass(p);enter()}catch(x){setupScreen(tidy(x)||'That did not work. Close the app, open it and try again.')}})}},n,h('button',{class:'pill'},'Continue')));
+    h('form',{onsubmit:e=>{e.preventDefault();const nm=n.value.trim();if(nm)choosePass(async p=>{gate(h('h2',{},'Setting up'),h('p',{},'One moment.'));try{await Store.setUp(nm,p);await Store.claim();enter()}catch(x){setupScreen(tidy(x)||'That did not work. Close the app, open it and try again.')}})}},n,h('button',{class:'pill'},'Continue')));
 }
 let prompt1=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt1=e;$('#inst').hidden=false;const b=$('#gInst');if(b)b.hidden=false});
@@ -506,13 +519,14 @@ async function enter(){
     topics:l=>{S.topics=l.map(x=>({id:x.id,title:str(x.title)||'Untitled',kind:x.kind,pin:x.pin===true?1:0,by:x.by,at:num(x.at)}));paint();if(S.msgs)auto()},
     people:(p,cached)=>{S.people=p;nodes.clear();shown=null;paint();if(!cached&&!p[S.uid])out()},
     managers:l=>{S.bosses=l;S.edit=l.includes(S.uid);paint()},
-    invite:x=>{S.code=str(x.code);paintQr();keepPass(str(x.pass))},
+    more:m=>{S.more=m},
+    copy:()=>wipe(false,'This sign-in is being used on another phone, so it has been removed from this one. Ask your manager to add you again.'),
     read:r=>{loaded=true;for(const k in r)if(num(r[k])>num(S.read[k]))S.read={...S.read,[k]:r[k]};paint()},
     fail:e=>{if(e?.code==='permission-denied')out();else{status('Offline','bad');toast(tidy(e)||'The chat lost its connection. Close it and open it again.')}}
   });
   paint();
 }
-function out(){if(!on)return;on=false;locked=true;Store.forget();ls.set('pin',null);ls.set('read',{});S.uid=null;S.msgs=null;S.topics=null;S.people={};S.read={};closeTopic();$('#topics').replaceChildren();$('#log').replaceChildren();$('#ppl').replaceChildren();joinScreen('You have been removed from the chat. Ask your manager for the new QR code.')}
+function out(){if(!on)return;on=false;locked=true;Store.forget();ls.set('read',{});S.code='';S.edit=false;S.uid=null;S.msgs=null;S.topics=null;S.people={};S.read={};closeTopic();$('#topics').replaceChildren();$('#log').replaceChildren();$('#ppl').replaceChildren();joinScreen('You have been removed from the chat. Ask your manager if you need to be added again.')}
 
 $('#popRow').hidden=!('Notification'in window)||PHONE;$('#pop').checked=ls.get('pop',false)&&window.Notification?.permission==='granted';
 $('#pop').onchange=async e=>{if(e.target.checked&&await Notification.requestPermission()!=='granted'){e.target.checked=false;toast('Pop-ups are blocked for this site in the browser settings.')}ls.set('pop',e.target.checked)};
@@ -520,20 +534,20 @@ $('#pop').onchange=async e=>{if(e.target.checked&&await Notification.requestPerm
 if(window.visualViewport){const fit=()=>{const k=PHONE&&innerHeight-visualViewport.height>120;$('#app').style.height=k?visualViewport.height+'px':'';if(k){scrollTo(0,0);const l=$('#log');if(document.activeElement===$('#txt'))l.scrollTop=l.scrollHeight}};visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',()=>{if(PHONE&&visualViewport.offsetTop)scrollTo(0,0)})}
 
 async function start(){
-  const c=clean(decodeURIComponent(location.hash.slice(1)));if(c.length>=12&&c.length<=40){ls.set('invite',c);if(!IOS||ALONE)history.replaceState(null,'',location.pathname)}
+  const c=clean(decodeURIComponent(location.hash.slice(1)));hashCode=c;const gone=ls.get('gone',null);
+  if(gone&&(!c||c===gone.c)){document.title='Removed';for(const q of['#gate','#app','#splash'])$(q).remove();document.body.append(h('div',{style:'position:fixed;inset:0;background:#fff;color:#444;display:grid;place-content:center;text-align:center;padding:32px;font-size:17px'},str(gone.why)||'This app has been removed.'));return}
+  if(c.length>=12&&c.length<=40){ls.set('invite',c);if(!IOS||ALONE)history.replaceState(null,'',location.pathname)}
   const skip=()=>begin(true);let state;
   async function begin(browser){
-    try{state??=await Store.ready()}catch(x){return gate(h('h2',{},'No connection'),h('p',{},tidy(x)||'The chat could not be reached.'),h('button',{class:'pill',type:'button',onclick:()=>location.reload()},'Try again'))}
-    if(state==='in')return ls.get('pin')?unlock():out2();
+    try{state??=await within(Store.ready(),8000)}catch(x){if(ls.get('joined',null))return unlock();return gate(h('h2',{},'No connection'),h('p',{},tidy(x)||'The chat could not be reached.'),h('button',{class:'pill',type:'button',onclick:()=>location.reload()},'Try again'))}
+    if(state==='in')return unlock();
     if(PHONE&&!ALONE&&!browser)return installScreen(skip);
     try{if(!ls.get('invite','')&&!await Store.isSetUp())return setupScreen()}catch(x){return gate(h('h2',{},'No connection'),h('p',{},tidy(x)||'The chat could not be reached.'),h('button',{class:'pill',type:'button',onclick:()=>location.reload()},'Try again'))}
     joinScreen();
   }
-  // joined, but this device lost its copy of the passcode: join again
-  const out2=()=>{Store.forget();joinScreen('Please join again.')};
   begin(false);
 }
-if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker'in navigator&&location.protocol==='https:'&&!ls.get('gone',null))navigator.serviceWorker.register('sw.js').catch(()=>{});
 fresh();start();
 }
 </script>
