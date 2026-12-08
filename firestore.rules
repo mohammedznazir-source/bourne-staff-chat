@@ -77,6 +77,27 @@ service cloud.firestore {
         && str(inc().title, 1, 40) && str(inc().kind, 1, 10) && inc().pin is bool && (boss() || !changed().hasAny(['pin']));
       allow delete: if member() && (resource.data.by == request.auth.uid || boss());
     }
+    // Disappearing messages. "to" is everyone who still has to see it: each person can only read a message
+    // while they are on that list, takes themselves off it 10 seconds after seeing it, and the last one deletes it.
+    match /notes/{id} {
+      allow get: if member() && (resource == null || request.auth.uid in resource.data.to);
+      allow list: if member() && request.auth.uid in resource.data.to;
+      allow create: if member() && inc().keys().hasOnly(['topic', 'text', 'by', 'at', 'to', 'reName'])
+        && inc().by == request.auth.uid && str(inc().topic, 1, 60) && str(inc().text, 1, 2000) && str(inc().get('reName', ''), 0, 128)
+        && inc().at is int && inc().at <= request.time.toMillis() + 600000
+        && inc().to is list && inc().to.size() <= 100 && request.auth.uid in inc().to;
+      allow update: if member() && request.auth.uid in resource.data.to && changed().hasOnly(['to'])
+        && resource.data.to.removeAll([request.auth.uid]) == inc().to;
+      allow delete: if member() && (resource == null || resource.data.by == request.auth.uid || boss()
+        || resource.data.to.hasOnly([request.auth.uid]) || resource.data.at < request.time.toMillis() - 604800000);
+    }
+    // When each message was sent (nothing else), so ones nobody has opened for 7 days can be deleted.
+    match /sent/{id} {
+      allow read: if member();
+      allow create: if member() && inc().keys().hasOnly(['at']) && inc().at is int && existsAfter(at('notes', id));
+      allow delete: if member() && !existsAfter(at('notes', id));
+    }
+    // Saved chats from before messages disappeared.
     match /messages/{id} {
       allow read: if member();
       allow create: if member() && inc().keys().hasOnly(['topic', 'text', 'by', 'at', 'upd', 'reName', 'reText'])
