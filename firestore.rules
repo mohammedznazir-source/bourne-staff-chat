@@ -77,6 +77,17 @@ service cloud.firestore {
         && str(inc().title, 1, 40) && str(inc().kind, 1, 10) && inc().pin is bool && (boss() || !changed().hasAny(['pin']));
       allow delete: if member() && (resource.data.by == request.auth.uid || boss());
     }
+    // Secret rooms: only the people listed in "who" can tell that the room exists. Managers make them.
+    match /rooms/{id} {
+      allow read: if member() && request.auth.uid in resource.data.who;
+      allow create: if boss() && inc().keys().hasOnly(['title', 'kind', 'pin', 'by', 'at', 'who']) && inc().by == request.auth.uid
+        && str(inc().title, 1, 40) && inc().kind == 'lock' && inc().pin == false && inc().at is int
+        && inc().who is list && inc().who.size() <= 100 && request.auth.uid in inc().who;
+      allow update: if member() && request.auth.uid in resource.data.who && (resource.data.by == request.auth.uid || boss())
+        && changed().hasOnly(['title', 'who']) && str(inc().title, 1, 40)
+        && inc().who is list && inc().who.size() <= 100 && request.auth.uid in inc().who;
+      allow delete: if member() && request.auth.uid in resource.data.who && (resource.data.by == request.auth.uid || boss());
+    }
     // Disappearing messages. "to" is everyone who still has to see it: each person can only read a message
     // while they are on that list, takes themselves off it 10 seconds after seeing it, and the last one deletes it.
     match /notes/{id} {

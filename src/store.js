@@ -43,11 +43,12 @@ function messages(){
 export function listen(on){
   stop();H=on;M=new Map;const fail=e=>on.fail(e);messages();
   subs.push(onSnapshot(C('topics'),s=>on.topics(s.docs.map(d=>({...d.data(),id:d.id})),s.metadata.fromCache),fail));
+  subs.push(onSnapshot(query(C('rooms'),where('who','array-contains',uid)),s=>on.rooms(s.docs.map(d=>({...d.data(),id:d.id})),s.metadata.fromCache),fail));
   subs.push(onSnapshot(C('members'),s=>on.people(Object.fromEntries(s.docs.map(d=>[d.id,{name:d.data().name}])),s.metadata.fromCache),fail));
   subs.push(onSnapshot(C('managers'),s=>on.managers(s.docs.map(d=>d.id)),fail));
   // if another phone takes over this sign-in, this one is shut out
   subs.push(onSnapshot(D('devices',uid),s=>{if(s.metadata.fromCache||s.metadata.hasPendingWrites||!s.exists())return;const d=ls.get('bsc-dev')||{};if(s.data().tok!==d.tok&&s.data().tok!==d.next)on.copy()},()=>{}));
-  subs.push(onSnapshot(D('secret','invite'),s=>{if(s.exists())on.pass(String(s.data().pass||''))},()=>{}));
+  subs.push(onSnapshot(D('secret','invite'),s=>{if(s.exists())on.pass(String(s.data().pass||''),s.data().by===uid)},()=>{}));
   sweep().catch(()=>{});
   return uid;
 }
@@ -87,7 +88,12 @@ export const seen=id=>runTransaction(db,async t=>{const n=D('notes',id),s=await 
 // anything nobody has opened for a week goes
 async function sweep(){const s=await getDocs(query(C('sent'),where('at','<',Date.now()-7*864e5-6e5),limit(50)));for(const d of s.docs)await del(d.id).catch(()=>{})}
 export async function addTopic(t){const r=doc(C('topics'));await setDoc(r,{...t,by:uid,at:Date.now()});return r.id}
-export const addRoom=()=>setDoc(D('topics','secret'),{title:'Secret room',kind:'lock',pin:false,by:uid,at:Date.now()});
+const room=(title,who)=>({title,kind:'lock',pin:false,by:uid,at:Date.now(),who:[...new Set([uid,...who])]});
+export async function addRoom(title,who,id){const n=id?D('rooms',id):doc(C('rooms'));await setDoc(n,room(title,who));return n.id}
+export const editRoom=(id,title,who)=>updateDoc(D('rooms',id),{title,who:[...new Set([uid,...who])]});
+export const delRoom=id=>deleteDoc(D('rooms',id));
+// turns a secret topic everyone could see into a hidden room with only this person in it
+export const adopt=t=>{const w=writeBatch(db);w.set(D('rooms',t.id),room(t.title,[]));w.delete(D('topics',t.id));return w.commit()};
 export const editTopic=(id,t)=>updateDoc(D('topics',id),t);
 export const delTopic=id=>deleteDoc(D('topics',id));
 export const setName=name=>updateDoc(D('members',uid),{name});

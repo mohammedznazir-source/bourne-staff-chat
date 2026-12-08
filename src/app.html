@@ -187,7 +187,7 @@ dialog{border:0;padding:0;color:var(--ink);background:none;max-width:none;max-he
 #sheet .sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}#sheet h2{margin:0;font-size:22px;letter-spacing:-.3px}#sheet .x{border-radius:50%;background:var(--fill);width:44px}
 #sheet form,#sheet .st{display:flex;flex-direction:column;gap:14px}#sheet p{margin:0;color:var(--mut)}
 .fld{display:flex;flex-direction:column;gap:6px;font-size:15px;font-weight:600}.fld input,.fld textarea{font-weight:400;font-size:17px;padding:11px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);resize:vertical}
-.kinds{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;border:0;padding:0;margin:0}.kinds label{position:relative;display:grid;justify-items:center;gap:4px;font-size:13px;cursor:pointer;padding:8px 0;border-radius:14px}.kinds input{position:absolute;opacity:0}.kinds label:has(:checked){background:var(--card);box-shadow:0 0 0 2px var(--c)}.kinds .k-lock:has(:checked){box-shadow:0 0 0 2px light-dark(#4A0712,#FF8C9C)}.kinds label:has(:focus-visible){outline:3px solid var(--redink)}
+.kinds{display:grid;grid-template-columns:repeat(auto-fit,minmax(50px,1fr));gap:4px;border:0;padding:0;margin:0}.kinds label{position:relative;display:grid;justify-items:center;gap:4px;font-size:13px;cursor:pointer;padding:8px 0;border-radius:14px}.kinds input{position:absolute;opacity:0}.kinds label:has(:checked){background:var(--card);box-shadow:0 0 0 2px var(--c)}.kinds .k-lock:has(:checked){box-shadow:0 0 0 2px light-dark(#4A0712,#FF8C9C)}.kinds label:has(:focus-visible){outline:3px solid var(--redink)}
 .excerpt{padding:12px 14px;border-radius:14px;background:var(--card);max-height:120px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
 #full{width:100%;height:100%;background:radial-gradient(120% 70% at 50% 34%,#C8203A 0%,#9A0F26 38%,#5E0613 78%,#3E030C 100%);color:#fff}#full[open]{display:grid;place-content:center;justify-items:center;gap:22px}
 #full .w{width:min(84vw,66vh);background:#fff;border-radius:28px;padding:18px}#full svg{display:block;width:100%;height:auto;aspect-ratio:1}#full p{margin:0;font-size:22px;font-weight:700;text-align:center}
@@ -238,7 +238,7 @@ const h=(tag,a={},...kids)=>{const e=document.createElement(tag);for(const[k,v]o
 const P={chat:'<path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/>',horn:'<path d="M4 10v4h3l8 4V6l-8 4z"/><path d="M18.500 9.500a3.500 3.500 0 0 1 0 5"/>',cal:'<rect x="3.500" y="5" width="17" height="15.500" rx="3"/><path d="M3.500 10h17M8 3v4M16 3v4"/>',box:'<path d="M12 3l8 4.500v9L12 21l-8-4.500v-9z"/><path d="M4 7.500l8 4.500 8-4.500M12 12v9"/>',cup:'<path d="M5 9h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M16 10h1.500a2.500 2.500 0 0 1 0 5H16M8 3v2.500M12 3v2.500"/>',lock:'<rect x="5" y="10.500" width="14" height="9.500" rx="2.500"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500M12 14.500v2"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',up:'<path d="M7 11v9H4v-9zM7 11l4-7c1.500 0 2.500 1 2.500 2.500V10H19a1.500 1.500 0 0 1 1.500 1.800l-1.300 6.700A1.800 1.800 0 0 1 17.500 20H7"/>'};
 const KINDS={chat:'General',horn:'Notice',cal:'Rota',box:'Stock',cup:'Social',lock:'Secret'},kind=k=>KINDS[k]?k:'chat';
 const ic=(n,s=22)=>{const t=document.createElement('template');t.innerHTML=`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;return t.content.firstChild};
-const S={db:null,user:null,uid:null,edit:false,post:true,state:'load',bosses:[],code:'',pass:'',topics:null,msgs:null,people:{},prof:{},cur:null,rep:null,q:'',link:'',seen:new Set,first:true,began:Date.now(),drafts:{}};
+const S={db:null,user:null,uid:null,edit:false,post:true,state:'load',bosses:[],code:'',pass:'',plain:null,rooms:null,founder:false,topics:null,msgs:null,people:{},prof:{},cur:null,rep:null,q:'',link:'',seen:new Set,first:true,began:Date.now(),drafts:{}};
 
 /* wing flap, from the staff leave app's logo */
 const K=[[0,0],[.06,-12],[.12,58],[.19,-26],[.26,56],[.33,-24],[.39,48],[.45,-16],[.5,18],[.55,8],[.61,54],[.68,-22],[.74,42],[.8,-10],[.85,6],[.9,0],[1,0]];
@@ -264,6 +264,10 @@ const avatar=id=>h('span',{class:'av k-'+tone(id),'aria-hidden':'true'},name(id)
 const of=id=>(S.msgs||[]).filter(m=>m.topic===id);
 const unread=id=>of(id).filter(m=>m.by!==S.uid).length;
 const ready=()=>!!S.uid;
+const inRoom=t=>t?.who?t.who.filter(id=>S.people[id]):Object.keys(S.people);
+const merge=()=>{if(!S.plain)return;S.topics=[...S.plain.filter(t=>t.kind!=='lock'),...(S.rooms||[])]};
+/* the person who set the chat up gets the secret room, hidden, with only them in it to start with */
+const adopting=new Set;function adopt(){if(!S.founder||!S.edit||!S.plain||!S.rooms)return;const old=S.plain.filter(t=>t.kind==='lock');for(const t of old)if(!adopting.has(t.id)){adopting.add(t.id);Store.adopt(t).catch(()=>{})}if(!ls.get('room',false)){ls.set('room',true);if(!old.length&&!S.rooms.length)Store.addRoom('Secret room',[],'secret').catch(()=>{})}}
 function status(t,c){const l=$('#live');l.textContent=t;l.className=c||''}
 function text(s){const out=[];let i=0;for(const m of s.matchAll(/https:\/\/[^\s<>"']+/g)){out.push(s.slice(i,m.index),h('a',{href:m[0],target:'_blank',rel:'noopener'},m[0]));i=m.index+m[0].length}out.push(s.slice(i));return out}
 
@@ -304,10 +308,10 @@ function paintConv(){
   const t=S.topics?.find(x=>x.id===S.cur);
   if(S.cur&&S.topics&&!t)return closeTopic();
   for(const s of['.cbar','#log','#comp'])$(s).hidden=!t;$('#none').hidden=!!t;if(!t){$('#rep').hidden=true;return}
-  $('#ct').textContent=t.title;$('#tmore').hidden=!(S.edit||(S.uid&&t.by===S.uid));
+  $('#ct').textContent=t.title;$('#tmore').hidden=!(t.who||S.edit||(S.uid&&t.by===S.uid));
   const log=$('#log'),swap=shown!==t.id,stick=!swap&&log.scrollHeight-log.scrollTop-log.clientHeight<90;
   if(swap){nodes.clear();shown=t.id}
-  const ms=of(t.id),lockRoom=t.kind==='lock',out=[lockRoom?introS:intro];$('#conv').classList.toggle('sec',lockRoom);$('#txt').maxLength=lockRoom?400:2000;$('#txt').placeholder=lockRoom?'Secret message':'Message the team';let prev;
+  const ms=of(t.id),lockRoom=t.kind==='lock',out=[lockRoom?introS:intro];if(lockRoom){const o=inRoom(t).filter(x=>x!==S.uid).map(name),w='Press and hold a message to read it. You can only do it once, then it is gone. '+(o.length?'Only you and '+(o.length>1?o.slice(0,-1).join(', ')+' and '+o.at(-1):o[0])+' can see this room.':'Only you can see this room. Tap the three dots to choose people.');if(introS.textContent!==w)introS.textContent=w}$('#conv').classList.toggle('sec',lockRoom);$('#txt').maxLength=lockRoom?400:2000;$('#txt').placeholder=lockRoom?'Secret message':'Message the team';let prev;
   for(const m of ms){
     if(!prev||day(prev.at)!==day(m.at))out.push(dayEl(m.at));
     const same=prev&&prev.by===m.by&&m.at-prev.at<3e5&&day(prev.at)===day(m.at);
@@ -362,7 +366,7 @@ let typed=0;const grow=()=>{const t=$('#txt'),n=t.value.length;if(n<typed&&t.sty
 function refused(e,m){toast(e?.code==='resource-exhausted'?'The chat has hit its free daily limit. It starts again tomorrow morning.':m)}
 async function send(e){
   e.preventDefault();const t=$('#txt'),v=t.value.trim(),id=S.cur;if(!v||!id||!ready())return;
-  const body={topic:id,text:v.slice(0,2000),by:S.uid,at:Date.now()},re=S.rep;if(re)body.reName=re.by;const to=Object.keys(S.people);if(!to.includes(S.uid))return toast('Still connecting. Try again in a moment.');
+  const body={topic:id,text:v.slice(0,2000),by:S.uid,at:Date.now()},re=S.rep;if(re)body.reName=re.by;const to=inRoom(S.topics.find(x=>x.id===id));if(!to.includes(S.uid))return toast('Still connecting. Try again in a moment.');
   t.value='';S.rep=null;$('#rep').hidden=true;grow();requestAnimationFrame(()=>{$('#log').scrollTop=1e9});
   const sec=S.topics.find(x=>x.id===id)?.kind==='lock';if(sec)delete body.reName;
   try{await(sec?Store.postSecret:Store.post)(body,to)}catch(x){if(S.cur===id&&!t.value){t.value=v;grow()}refused(x,'Not sent. Try again.')}
@@ -382,16 +386,30 @@ function topicSheet(t){
   const ti=h('input',{id:'tTitle',maxlength:'40',required:true,placeholder:'Christmas rota',value:t?.title}),tx=t?null:h('textarea',{id:'tText',rows:'3',maxlength:'2000',placeholder:'Optional'}),pin=S.edit?h('input',{class:'sw',id:'tPin',type:'checkbox',role:'switch',checked:!!t?.pin}):null;let busy=false;
   sheet(t?'Edit topic':'New topic',h('form',{onsubmit:async e=>{e.preventDefault();const title=ti.value.trim();if(!title||busy)return;busy=true;const k=e.target.querySelector('[name=kind]:checked')?.value||'chat',p=pin?pin.checked:!!t?.pin;
     try{if(t){await Store.editTopic(t.id,{title,kind:k,pin:p});done()}
-      else{const id=await Store.addTopic({title,kind:k,pin:p}),v=tx.value.trim();if(v)await(k==='lock'?Store.postSecret:Store.post)({topic:id,text:v,by:S.uid,at:Date.now()},Object.keys(S.people));done();setTimeout(()=>openTopic(id),60)}}
+      else{const id=await Store.addTopic({title,kind:k,pin:p}),v=tx.value.trim();if(v)await Store.post({topic:id,text:v,by:S.uid,at:Date.now()},Object.keys(S.people));done();setTimeout(()=>openTopic(id),60)}}
     catch(x){busy=false;refused(x,'That did not save. Try again.')}}},
     h('label',{class:'fld'},'Title',ti),
-    h('fieldset',{class:'kinds'},h('legend',{class:'sr'},'Type'),Object.entries(KINDS).map(([k,l])=>h('label',{class:'k-'+k},h('input',{type:'radio',name:'kind',value:k,checked:kind(t?.kind)===k}),h('span',{class:'ico'},ic(k)),l))),
+    h('fieldset',{class:'kinds'},h('legend',{class:'sr'},'Type'),Object.entries(KINDS).filter(([k])=>k!=='lock'||(S.edit&&!t)).map(([k,l])=>h('label',{class:'k-'+k},h('input',{type:'radio',name:'kind',value:k,checked:kind(t?.kind)===k,onchange:k==='lock'?()=>roomSheet(null,ti.value):null}),h('span',{class:'ico'},ic(k)),l))),
     tx&&h('label',{class:'fld'},'First message',tx),
     pin&&h('div',{class:'grp'},h('label',{class:'rw'},h('span',{},'Keep at the top'),pin)),
     h('button',{class:'pill red'},t?'Save':'Start topic')));
 }
+function roomSheet(t,title){
+  const ti=h('input',{id:'rTitle',maxlength:'40',required:true,placeholder:'Secret room',value:t?t.title:title||''}),ids=Object.keys(S.people).filter(id=>id!==S.uid).sort((a,b)=>name(a).localeCompare(name(b)));let busy=false;
+  const rows=ids.map(id=>h('label',{class:'rw'},avatar(id),h('span',{},name(id)),h('input',{class:'sw',type:'checkbox',role:'switch',value:id,checked:!!t?.who.includes(id)})));
+  sheet(t?'Edit secret room':'New secret room',h('form',{onsubmit:async e=>{e.preventDefault();const n=ti.value.trim();if(!n||busy)return;busy=true;const who=[...e.target.querySelectorAll('.sw:checked')].map(x=>x.value);
+    try{if(t){await Store.editRoom(t.id,n,who);done();toast('Room updated')}else{const id=await Store.addRoom(n,who);done();setTimeout(()=>openTopic(id),300)}}catch(x){busy=false;refused(x,'That did not save. Try again.')}}},
+    h('label',{class:'fld'},'Name',ti),h('div',{class:'fld'},'Who can see it',h('p',{style:'font-weight:400'},'Nobody else will know the room exists.')),
+    rows.length?h('div',{class:'grp'},rows):h('p',{},'Nobody else has joined the chat yet.'),h('button',{class:'pill red'},t?'Save':'Make room')));
+}
+function roomMenu(t){
+  const can=t.by===S.uid||S.edit;
+  sheet(t.title,h('div',{class:'st'},h('div',{class:'grp'},inRoom(t).map(id=>h('div',{class:'rw'},avatar(id),h('span',{},name(id)+(id===S.uid?' (you)':''))))),
+    can?h('div',{class:'grp'},h('button',{class:'rw act',type:'button',onclick:()=>roomSheet(t)},h('span',{},'Choose people or rename')),
+      h('button',{class:'rw act',type:'button',onclick:()=>ask('Delete this room?','It goes for everyone in it, with any messages they have not read.','Delete room',()=>Store.delRoom(t.id))},h('span',{},'Delete room'))):null));
+}
 function topicMenu(){
-  const t=S.topics.find(x=>x.id===S.cur);if(!t)return;
+  const t=S.topics.find(x=>x.id===S.cur);if(!t)return;if(t.who)return roomMenu(t);
   sheet(t.title,h('div',{class:'grp'},h('button',{class:'rw act',type:'button',onclick:()=>topicSheet(t)},h('span',{},'Edit topic')),
     h('button',{class:'rw act',type:'button',onclick:()=>ask('Delete this topic?','It goes for everyone, with any messages they have not read.','Delete topic',()=>Store.delTopic(t.id))},h('span',{},'Delete topic'))));
 }
@@ -556,20 +574,23 @@ async function enter(){
   const slow=setTimeout(()=>{if(S.state==='load'){S.state='slow';status('Offline','bad');paint()}},10000);
   S.uid=Store.currentUid;
   Store.listen({
-    live:ok=>{if(ok){clearTimeout(slow);S.state='on';for(const id of ls.get('burn',[]))settle(id)}status(ok?'Live':'Connecting',ok?'ok':'')},
+    live:ok=>{S.live=ok;if(ok){clearTimeout(slow);S.state='on';for(const id of ls.get('burn',[]))settle(id)}status(ok?'Live':'Connecting',ok?'ok':'')},
     msgs:l=>{const gone=new Set(ls.get('burn',[]));S.msgs=l.filter(m=>!burnt.has(m.id)&&(!gone.has(m.id)||peek?.id===m.id));if(peek&&!S.msgs.some(m=>m.id===peek.id))S.msgs.push(peek.m);paint();if(S.topics)auto()},
-    added:l=>{const a=l.filter(m=>m&&m.by!==S.uid&&m.at>S.began-6e4);if(!a.length)return;const m=a.at(-1);ping();flap($('#logo'));$('#say').textContent='New message from '+name(m.by);
+    added:l=>{const a=l.filter(m=>m&&m.by!==S.uid&&m.at>S.began-6e4&&S.topics?.some(t=>t.id===m.topic));if(!a.length)return;const m=a.at(-1);ping();flap($('#logo'));$('#say').textContent='New message from '+name(m.by);
       if($('#pop').checked&&Notification.permission==='granted'&&(document.visibilityState!=='visible'||!document.hasFocus()))navigator.serviceWorker?.ready.then(r=>r.showNotification('Bourne staff chat',{body:'New message',icon:'icon-192.png',tag:'msg',renotify:true})).catch(()=>{})},
-    topics:l=>{S.topics=l.map(x=>({id:x.id,title:str(x.title)||'Untitled',kind:x.kind,pin:x.pin===true?1:0,by:x.by,at:num(x.at)}));paint();if(S.msgs)auto()},
+    topics:l=>{S.plain=l.map(x=>({id:x.id,title:str(x.title)||'Untitled',kind:x.kind,pin:x.pin===true?1:0,by:x.by,at:num(x.at)}));merge();adopt();paint();if(S.msgs)auto()},
+    rooms:(l,cached)=>{if(cached&&!S.rooms)return;S.rooms=l.map(x=>({id:x.id,title:str(x.title)||'Secret room',kind:'lock',pin:0,by:x.by,at:num(x.at),who:Array.isArray(x.who)?x.who:[]}));merge();adopt();paint()},
     people:(p,cached)=>{S.people=p;paint();if(!cached&&!p[S.uid])out()},
-    managers:l=>{S.bosses=l;S.edit=l.includes(S.uid);paint();if(S.edit&&!ls.get('room',false)){ls.set('room',true);Store.addRoom().catch(()=>{})}},
-    pass:p=>{S.pass=p},
+    managers:l=>{S.bosses=l;S.edit=l.includes(S.uid);adopt();paint()},
+    pass:(p,f)=>{S.pass=p;S.founder=f;adopt()},
     copy:()=>wipe(false,'This sign-in is being used on another phone, so it has been removed from this one. Ask your manager to add you again.'),
     fail:async e=>{let in1=true;if(e?.code==='permission-denied')try{in1=await Store.stillIn()}catch{}if(!in1)out();else{status('Offline','bad');toast(tidy(e)||'The chat lost its connection. Close it and open it again.')}}
   });
   paint();
 }
-function out(){if(!on)return;on=false;locked=true;Store.forget();S.code='';S.pass='';claimed=false;S.edit=false;S.uid=null;S.msgs=null;S.topics=null;S.people={};closeTopic();$('#topics').replaceChildren();$('#log').replaceChildren();$('#ppl').replaceChildren();joinScreen('You have been removed from the chat. Ask your manager if you need to be added again.')}
+/* unread messages from a room this person can no longer see are dropped */
+const lost=new Set;setInterval(()=>{if(!on||!S.live||!S.plain||!S.rooms||!S.msgs)return;const known=new Set(S.topics.map(t=>t.id));for(const m of S.msgs){if(known.has(m.topic)){lost.delete(m.id);continue}if(lost.has(m.id)){lost.delete(m.id);burn(m.id)}else lost.add(m.id)}},30000);
+function out(){if(!on)return;on=false;locked=true;Store.forget();S.code='';S.pass='';claimed=false;S.edit=false;S.uid=null;S.msgs=null;S.topics=null;S.plain=null;S.rooms=null;S.founder=false;S.people={};closeTopic();$('#topics').replaceChildren();$('#log').replaceChildren();$('#ppl').replaceChildren();joinScreen('You have been removed from the chat. Ask your manager if you need to be added again.')}
 
 $('#popRow').hidden=!('Notification'in window)||PHONE;$('#pop').checked=ls.get('pop',false)&&window.Notification?.permission==='granted';
 $('#pop').onchange=async e=>{if(e.target.checked&&await Notification.requestPermission()!=='granted'){e.target.checked=false;toast('Pop-ups are blocked for this site in the browser settings.')}ls.set('pop',e.target.checked)};
