@@ -82,7 +82,8 @@ service cloud.firestore {
     match /notes/{id} {
       allow get: if member() && (resource == null || request.auth.uid in resource.data.to);
       allow list: if member() && request.auth.uid in resource.data.to;
-      allow create: if member() && inc().keys().hasOnly(['topic', 'text', 'by', 'at', 'to', 'reName'])
+      allow create: if member() && inc().keys().hasOnly(['topic', 'text', 'by', 'at', 'to', 'reName', 'secret', 'len'])
+        && (!('secret' in inc()) || (inc().secret == true && inc().len is int && inc().len <= 2000 && existsAfter(at('vault', id))))
         && inc().by == request.auth.uid && str(inc().topic, 1, 60) && str(inc().text, 1, 2000) && str(inc().get('reName', ''), 0, 128)
         && inc().at is int && inc().at <= request.time.toMillis() + 600000
         && inc().to is list && inc().to.size() <= 100 && request.auth.uid in inc().to;
@@ -90,6 +91,14 @@ service cloud.firestore {
         && resource.data.to.removeAll([request.auth.uid]) == inc().to;
       allow delete: if member() && (resource == null || resource.data.by == request.auth.uid || boss()
         || resource.data.to.hasOnly([request.auth.uid]) || resource.data.at < request.time.toMillis() - 604800000);
+    }
+    // The real words of a secret message, kept apart so they only reach a phone when the message is held.
+    // Readable only by someone who has not opened it yet.
+    match /vault/{id} {
+      allow get: if member() && request.auth.uid in get(at('notes', id)).data.to;
+      allow create: if member() && inc().keys().hasOnly(['text']) && str(inc().text, 1, 2000)
+        && getAfter(at('notes', id)).data.by == request.auth.uid && getAfter(at('notes', id)).data.secret == true;
+      allow delete: if member() && !existsAfter(at('notes', id));
     }
     // When each message was sent (nothing else), so ones nobody has opened for 7 days can be deleted.
     match /sent/{id} {

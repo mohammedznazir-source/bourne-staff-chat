@@ -35,7 +35,7 @@ function messages(){
     for(const c of s.docChanges({includeMetadataChanges:true})){const id=c.doc.id;
       if(c.type==='removed'){M.delete(id);continue}
       const x=c.doc.data();
-      if(!M.has(id))add.push(id);M.set(id,{id,topic:x.topic,text:String(x.text||''),by:String(x.by||''),at:Number(x.at)||0,reName:x.reName||'',pend:c.doc.metadata.hasPendingWrites});
+      if(!M.has(id))add.push(id);M.set(id,{id,topic:x.topic,text:String(x.text||''),by:String(x.by||''),at:Number(x.at)||0,reName:x.reName||'',secret:x.secret===true,len:Number(x.len)||0,pend:c.doc.metadata.hasPendingWrites});
     }
     H.live(!s.metadata.fromCache);emitMsgs(H.msgs);if(!first&&add.length)H.added(add.map(i=>M.get(i)));first=false;
   },H.fail);
@@ -78,12 +78,16 @@ export async function wipe(leave){
 }
 export const stillIn=async()=>(await getDocFromServer(D('members',uid))).exists();
 export const post=(b,to)=>{const n=doc(C('notes')),w=writeBatch(db);w.set(n,{...b,to});w.set(D('sent',n.id),{at:b.at});return w.commit()};
-export const del=id=>{const w=writeBatch(db);w.delete(D('notes',id));w.delete(D('sent',id));return w.commit()};
+export const postSecret=(b,to)=>{const n=doc(C('notes')),w=writeBatch(db);w.set(n,{...b,text:'Secret message',secret:true,len:b.text.length,to});w.set(D('vault',n.id),{text:b.text});w.set(D('sent',n.id),{at:b.at});return w.commit()};
+// fetched only while a secret message is being held
+export const reveal=async id=>String((await getDocFromServer(D('vault',id))).data()?.text||'');
+export const del=id=>{const w=writeBatch(db);for(const c of['notes','vault','sent'])w.delete(D(c,id));return w.commit()};
 // this person has seen it; the last one to see it deletes it for good
-export const seen=id=>runTransaction(db,async t=>{const n=D('notes',id),s=await t.get(n);if(!s.exists())return;const to=s.data().to.filter(x=>x!==uid);if(to.length)t.update(n,{to});else{t.delete(n);t.delete(D('sent',id))}});
+export const seen=id=>runTransaction(db,async t=>{const n=D('notes',id),s=await t.get(n);if(!s.exists())return;const to=s.data().to.filter(x=>x!==uid);if(to.length)t.update(n,{to});else{t.delete(n);t.delete(D('sent',id));if(s.data().secret)t.delete(D('vault',id))}});
 // anything nobody has opened for a week goes
 async function sweep(){const s=await getDocs(query(C('sent'),where('at','<',Date.now()-7*864e5-6e5),limit(50)));for(const d of s.docs)await del(d.id).catch(()=>{})}
 export async function addTopic(t){const r=doc(C('topics'));await setDoc(r,{...t,by:uid,at:Date.now()});return r.id}
+export const addRoom=()=>setDoc(D('topics','secret'),{title:'Secret room',kind:'lock',pin:false,by:uid,at:Date.now()});
 export const editTopic=(id,t)=>updateDoc(D('topics',id),t);
 export const delTopic=id=>deleteDoc(D('topics',id));
 export const setName=name=>updateDoc(D('members',uid),{name});
