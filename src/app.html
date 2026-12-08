@@ -135,8 +135,8 @@ h1{margin:0;font-size:34px;font-weight:700;letter-spacing:-.6px;line-height:1.1}
 <div class="btns"><button class="pill" id="bigQr" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full screen</button><button class="pill" id="copy" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.500 8L12 3.500 16.500 8M6 12H5v8h14v-8h-1"/></svg>Send link</button><button class="pill" id="newQr" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.300-5.600"/><path d="M20 4v5h-5"/></svg>New code</button></div></div>
 <h2 class="gh">You</h2>
 <form class="grp" id="meForm"><div class="rw"><label for="myName">Name</label><input id="myName" type="text" maxlength="30" autocomplete="off" placeholder="How staff see you" disabled></div></form>
-<h2 class="gh">Alerts</h2>
-<div class="grp"><label class="rw"><span>Sound for new messages</span><input class="sw" id="snd" type="checkbox" role="switch"></label><label class="rw" id="popRow" hidden><span>Pop-up alerts<small>While the app is open in the background</small></span><input class="sw" id="pop" type="checkbox" role="switch"></label></div>
+<h2 class="gh" id="alH">Alerts</h2>
+<div class="grp" id="alG"><label class="rw"><span>Sound for new messages</span><input class="sw" id="snd" type="checkbox" role="switch"></label><label class="rw" id="popRow" hidden><span>Pop-up alerts<small>While the app is open in the background</small></span><input class="sw" id="pop" type="checkbox" role="switch"></label></div>
 <h2 class="gh">This device</h2>
 <div class="grp"><button class="rw act" id="inst" type="button" hidden><span>Install the app</span></button><button class="rw act" id="lockNow" type="button"><span>Lock now</span></button></div>
 <h2 class="gh" id="pplH" hidden>In the chat</h2><div class="grp" id="ppl" hidden></div>
@@ -280,7 +280,7 @@ function paintTopics(){
   const q=S.q.toLowerCase();
   const list=S.topics.map(t=>{return{...t,last:of(t.id).filter(m=>m.by!==S.uid).at(-1),n:unread(t.id),ok:!q||t.title.toLowerCase().includes(q)}}).filter(t=>t.ok)
     .sort((a,b)=>(b.pin-a.pin)||(b.last?.at||b.at)-(a.last?.at||a.at));
-  S.total=0;const total=S.total=S.topics.reduce((a,t)=>a+unread(t.id),0),b=$('#dbdg');b.hidden=!total;b.textContent=total>9?'9+':total;navigator.setAppBadge?.(total).catch(()=>{});
+  S.total=0;const total=S.total=S.topics.reduce((a,t)=>a+unread(t.id),0),b=$('#dbdg');b.hidden=!total;b.textContent=total>9?'9+':total;if(!PHONE)navigator.setAppBadge?.(total).catch(()=>{});
   if(!list.length)return q?note('Nothing found','Try a different word.'):note('No topics yet','Start one for the team.',h('button',{class:'pill red',type:'button',onclick:()=>topicSheet()},'New topic'));
   const look=JSON.stringify(list.map(t=>[t.id,t.title,t.kind,t.n,t.last?.at,S.cur===t.id]));if(look===S.look&&box.querySelector('.tp'))return;S.look=look;
   box.replaceChildren(...list.map(t=>h('button',{class:'tp'+(t.n?' un':'')+(S.cur===t.id?' sel':''),type:'button',onclick:()=>openTopic(t.id)},
@@ -452,7 +452,7 @@ function personSheet(id){
 async function saveName(e){e?.preventDefault();const v=$('#myName').value.trim();if(!v||!ready()||!S.uid||v===name(S.uid))return;try{await Store.setName(v);toast('Name saved')}catch(x){refused(x,'Name not saved. Try again.')}if(e)$('#myName').blur()}
 async function clearOld(){const n=await Store.clearSaved();toast(n?`${n} saved message${n>1?'s':''} deleted`:'There were none left')}
 let ac;const wake=()=>{try{ac??=new AudioContext;ac.resume()}catch{}};addEventListener('pointerdown',wake,{once:true});
-function ping(){if(!$('#snd').checked||ac?.state!=='running')return;[[880,0],[1175,.12]].forEach(([f,t])=>{const o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime+t;o.frequency.value=f;g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(.12,a+.02);g.gain.exponentialRampToValueAtTime(.001,a+.35);o.connect(g).connect(ac.destination);o.start(a);o.stop(a+.4)})}
+function ping(){if(PHONE||!$('#snd').checked||ac?.state!=='running')return;[[880,0],[1175,.12]].forEach(([f,t])=>{const o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime+t;o.frequency.value=f;g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(.12,a+.02);g.gain.exponentialRampToValueAtTime(.001,a+.35);o.connect(g).connect(ac.destination);o.start(a);o.stop(a+.4)})}
 
 /* moving between the two pages: swipe or dock */
 const pages=$('#pages');let page=0;
@@ -577,7 +577,7 @@ async function enter(){
     live:ok=>{S.live=ok;if(ok){clearTimeout(slow);S.state='on';for(const id of ls.get('burn',[]))settle(id)}status(ok?'Live':'Connecting',ok?'ok':'')},
     msgs:l=>{const gone=new Set(ls.get('burn',[]));S.msgs=l.filter(m=>!burnt.has(m.id)&&(!gone.has(m.id)||peek?.id===m.id));if(peek&&!S.msgs.some(m=>m.id===peek.id))S.msgs.push(peek.m);paint();if(S.topics)auto()},
     added:l=>{const a=l.filter(m=>m&&m.by!==S.uid&&m.at>S.began-6e4&&S.topics?.some(t=>t.id===m.topic));if(!a.length)return;const m=a.at(-1);ping();flap($('#logo'));$('#say').textContent='New message from '+name(m.by);
-      if($('#pop').checked&&Notification.permission==='granted'&&(document.visibilityState!=='visible'||!document.hasFocus()))navigator.serviceWorker?.ready.then(r=>r.showNotification('Bourne staff chat',{body:'New message',icon:'icon-192.png',tag:'msg',renotify:true})).catch(()=>{})},
+      if(!PHONE&&$('#pop').checked&&Notification.permission==='granted'&&(document.visibilityState!=='visible'||!document.hasFocus()))navigator.serviceWorker?.ready.then(r=>r.showNotification('Bourne staff chat',{body:'New message',icon:'icon-192.png',tag:'msg',renotify:true})).catch(()=>{})},
     topics:l=>{S.plain=l.map(x=>({id:x.id,title:str(x.title)||'Untitled',kind:x.kind,pin:x.pin===true?1:0,by:x.by,at:num(x.at)}));merge();adopt();paint();if(S.msgs)auto()},
     rooms:(l,cached)=>{if(cached&&!S.rooms)return;S.rooms=l.map(x=>({id:x.id,title:str(x.title)||'Secret room',kind:'lock',pin:0,by:x.by,at:num(x.at),who:Array.isArray(x.who)?x.who:[]}));merge();adopt();paint()},
     people:(p,cached)=>{S.people=p;paint();if(!cached&&!p[S.uid])out()},
@@ -592,6 +592,7 @@ async function enter(){
 const lost=new Set;setInterval(()=>{if(!on||!S.live||!S.plain||!S.rooms||!S.msgs)return;const known=new Set(S.topics.map(t=>t.id));for(const m of S.msgs){if(known.has(m.topic)){lost.delete(m.id);continue}if(lost.has(m.id)){lost.delete(m.id);burn(m.id)}else lost.add(m.id)}},30000);
 function out(){if(!on)return;on=false;locked=true;Store.forget();S.code='';S.pass='';claimed=false;S.edit=false;S.uid=null;S.msgs=null;S.topics=null;S.plain=null;S.rooms=null;S.founder=false;S.people={};closeTopic();$('#topics').replaceChildren();$('#log').replaceChildren();$('#ppl').replaceChildren();joinScreen('You have been removed from the chat. Ask your manager if you need to be added again.')}
 
+if(PHONE){$('#alH').hidden=$('#alG').hidden=true;navigator.clearAppBadge?.().catch(()=>{});navigator.serviceWorker?.getRegistration?.().then(g=>g?.getNotifications?.()).then(l=>l?.forEach(n=>n.close())).catch(()=>{})}
 $('#popRow').hidden=!('Notification'in window)||PHONE;$('#pop').checked=ls.get('pop',false)&&window.Notification?.permission==='granted';
 $('#pop').onchange=async e=>{if(e.target.checked&&await Notification.requestPermission()!=='granted'){e.target.checked=false;toast('Pop-ups are blocked for this site in the browser settings.')}ls.set('pop',e.target.checked)};
 /* keep the message box above the phone keyboard */
