@@ -138,7 +138,7 @@ h1{margin:0;font-size:34px;font-weight:700;letter-spacing:-.6px;line-height:1.1}
 <h2 class="gh" id="alH">Alerts</h2>
 <div class="grp" id="alG"><label class="rw"><span>Sound for new messages</span><input class="sw" id="snd" type="checkbox" role="switch"></label><label class="rw" id="popRow" hidden><span>Pop-up alerts<small>While the app is open in the background</small></span><input class="sw" id="pop" type="checkbox" role="switch"></label></div>
 <h2 class="gh">This device</h2>
-<div class="grp"><button class="rw act" id="inst" type="button" hidden><span>Install the app</span></button><button class="rw act" id="lockNow" type="button"><span>Lock now</span></button></div>
+<div class="grp"><button class="rw act" id="inst" type="button" hidden><span>Install the app</span></button><button class="rw act" id="myPass" type="button"><span>Change my passcode<small>The 6 numbers that open the app on this phone</small></span></button><button class="rw act" id="lockNow" type="button"><span>Lock now</span></button></div>
 <h2 class="gh" id="pplH" hidden>In the chat</h2><div class="grp" id="ppl" hidden></div>
 <div id="own" hidden style="display:flex;flex-direction:column;gap:16px"><h2 class="gh">Manager</h2><div class="grp"><button class="rw act" id="chPass" type="button"><span>Change the staff passcode</span></button><button class="rw act" id="clear" type="button"><span>Delete old saved chats<small>From before messages disappeared</small></span></button></div></div>
 </div></section>
@@ -480,7 +480,9 @@ function joinSheet(){
     h('button',{class:'pill soft',type:'button',onclick:async()=>{done();if(S.join)try{await Store.clearJoin()}catch(x){refused(x,'That did not save. Try again.')}else invite(true)}},S.join?'Use one-time codes instead':'Make a new one-time code')));
 }
 $('#newQr').onclick=()=>joinSheet();
-$('#chPass').onclick=()=>choosePass(p=>Store.setPass(p).then(()=>toast('Passcode changed. Tell the team the new one.'),()=>toast('Passcode not changed. Try again.')),true);
+$('#chPass').onclick=()=>choosePass(p=>Store.setPass(p).then(()=>toast('Staff passcode changed. New staff need it to join.'),()=>toast('Passcode not changed. Try again.')),true);
+$('#myPass').onclick=()=>{const go=()=>chooseMine(()=>toast('Your passcode is changed.'),S.pass,true);if(!MINE.get())return go();
+  keypad('Enter your passcode','The one you use now.',async p=>{if(await isWipe(p)){wipe(true);return}if(!await MINE.ok(p))return'Wrong passcode. Try again.';padKey=null;go()},h('button',{class:'t',type:'button',onclick:()=>{padKey=null;ungate()}},'Cancel'))};
 $('#lockNow').onclick=()=>leave();
 $('#clear').onclick=()=>ask('Delete old saved chats?','Messages from before they started disappearing are hidden but still stored. This deletes them all, for everyone. It cannot be undone.','Delete them',clearOld);
 
@@ -521,13 +523,25 @@ function keypad(title,sub,run,extra){
   padKey=key;const b=k=>h('button',{type:'button',onclick:()=>key(k)},k);
   gate(h('h2',{},title),err,dots,h('div',{class:'pad'},...'123456789'.split('').map(b),extra||h('span'),b('0'),h('button',{class:'t',type:'button',onclick:()=>key('Backspace')},'Delete')));
 }
-function choosePass(then,back){
+/* each person's own passcode lives only on their phone, scrambled; the kill code still works on top of it */
+const MINE={get:()=>{const m=ls.get('mine',null);return m&&m.u&&m.u===Store.currentUid&&m.s&&m.h?m:null},
+  async set(p){const s=hex(crypto.getRandomValues(new Uint8Array(12)));ls.set('mine',{u:Store.currentUid,s,h:await scramble(p,s)})},
+  async ok(p){const m=MINE.get();return!!m&&await scramble(p,m.s)===m.h}};
+function chooseMine(then,staff,back){choosePass(async p=>{await MINE.set(p);then()},back,staff||'')}
+function choosePass(then,back,mine){
   const again=first=>keypad('Type it again','To make sure it is right.',async p=>{if(p!==first){ask1('They did not match. Start again.');return}padKey=null;if(back)ungate();await then(p)});
-  const ask1=m=>keypad(back?'New staff passcode':'Choose the staff passcode',m||'6 numbers. Everyone in the chat uses it.',async p=>{if(await isWipe(p))return'That one cannot be used. Pick another.';if(/^(\d)\1+$/.test(p)||'0123456789'.includes(p)||'9876543210'.includes(p))return'Too easy to guess. Pick another.';again(p)},back&&h('button',{class:'t',type:'button',onclick:()=>{padKey=null;ungate()}},'Cancel'));
+  const ask1=m=>keypad(mine!=null?(back?'New passcode':'Choose your own passcode'):(back?'New staff passcode':'Choose the staff passcode'),m||(mine!=null?'6 numbers only you know. You will use them to open the app on this phone.':'6 numbers. New staff use it to join.'),async p=>{if(await isWipe(p))return'That one cannot be used. Pick another.';if(mine&&p===mine)return'Pick one that is different from the staff passcode.';if(/^(\d)\1+$/.test(p)||'0123456789'.includes(p)||'9876543210'.includes(p))return'Too easy to guess. Pick another.';again(p)},back&&h('button',{class:'t',type:'button',onclick:()=>{padKey=null;ungate()}},'Cancel'));
   ask1();
 }
 let claimed=false,wakePass=()=>{};
 function unlock(){
+  if(MINE.get())return keypad('Enter your passcode','',async p=>{
+    if(await isWipe(p)){wipe(true);return}
+    const t=ls.get('tries',{n:0,to:0});if(Date.now()<t.to)return`Wait ${Math.ceil((t.to-Date.now())/1000)} seconds, then try again.`;
+    if(await MINE.ok(p)){
+      if(!claimed)try{if(!await Store.claim()){wipe(false,'This sign-in is being used on another phone, so it has been removed from this one. Ask your manager to add you again.');return}claimed=true}catch(x){if(x?.code==='permission-denied'){padKey=null;on=true;out();return}return tidy(x)||'No connection. Check the internet and try again.'}
+      ls.set('tries',{n:0,to:0});padKey=null;enter();return}
+    t.n++;if(t.n%5===0)t.to=Date.now()+3e4*(t.n/5);ls.set('tries',t);return t.n%5===0?'Too many tries. Wait a moment, then try again.':'Wrong passcode. Try again.'});
   let got=null;const fetchPass=()=>{got=Store.pass();got.catch(()=>{});return got};if(!S.pass)fetchPass();wakePass=()=>{if(locked&&!S.pass)fetchPass()};
   keypad('Enter the staff passcode','',async p=>{
     let right=S.pass;const w=!(right&&p===right)&&await isWipe(p);
@@ -538,7 +552,7 @@ function unlock(){
     const t=ls.get('tries',{n:0,to:0});if(Date.now()<t.to)return`Wait ${Math.ceil((t.to-Date.now())/1000)} seconds, then try again.`;
     if(right&&p===right){
       if(!claimed)try{if(!await Store.claim()){wipe(false,'This sign-in is being used on another phone, so it has been removed from this one. Ask your manager to add you again.');return}claimed=true}catch(x){return tidy(x)||'No connection. Check the internet and try again.'}
-      S.pass=right;ls.set('tries',{n:0,to:0});padKey=null;enter();return}
+      S.pass=right;ls.set('tries',{n:0,to:0});padKey=null;chooseMine(enter,right);return}
     t.n++;if(t.n%5===0)t.to=Date.now()+3e4*(t.n/5);ls.set('tries',t);if(!S.pass)fetchPass();return t.n%5===0?'Too many tries. Wait a moment, then try again.':'Wrong passcode. Try again.'});
 }
 let locked=true;
@@ -554,14 +568,14 @@ function joinScreen(msg){
   const saved=clean(ls.get('invite','')),n=h('input',{id:'jName',maxlength:'30',required:true,placeholder:'Your name',autocomplete:'off','aria-label':'Your name'}),c=h('input',{id:'jCode',maxlength:'20',placeholder:'Join code',autocomplete:'off',autocapitalize:'characters','aria-label':'Join code'});
   gate(h('h2',{},'Join the staff chat'),h('p',{class:msg?'err':'',role:'alert'},msg||(saved?'Type your name so the team knows it is you.':'Ask your manager to show you a QR code to scan, or type the join code under it.')),
     h('form',{onsubmit:e=>{e.preventDefault();const code=saved||clean(c.value),nm=n.value.trim();if(!nm)return;if(code.length<4)return joinScreen('Type the join code.');
-      keypad('Enter the staff passcode','Ask your manager if you do not have it.',async p=>{if(await isWipe(p)){wipe(true);return}try{await Store.join(code,nm,p);await Store.claim();claimed=true;ls.set('invite','');ls.set('gone',null);padKey=null;enter()}catch(x){const t=tidy(x);if(t)return t;if(x?.code==='too-many'){padKey=null;joinScreen('Too many tries. Ask your manager for help.');return}return'The join code or passcode is wrong.'}},
+      keypad('Enter the staff passcode','Ask your manager if you do not have it.',async p=>{if(await isWipe(p)){wipe(true);return}try{await Store.join(code,nm,p);await Store.claim();claimed=true;ls.set('invite','');ls.set('gone',null);padKey=null;chooseMine(enter,p)}catch(x){const t=tidy(x);if(t)return t;if(x?.code==='too-many'){padKey=null;joinScreen('Too many tries. Ask your manager for help.');return}return'The join code or passcode is wrong.'}},
         h('button',{class:'t',type:'button',onclick:()=>{padKey=null;joinScreen()}},'Back'))}},n,saved?null:c,h('button',{class:'pill'},'Continue')),
     saved?h('button',{class:'ln',type:'button',onclick:()=>{ls.set('invite','');joinScreen()}},'Use a different join code'):null);
 }
 function setupScreen(msg){
   const n=h('input',{id:'sName',maxlength:'30',required:true,placeholder:'Your name',autocomplete:'off','aria-label':'Your name'});
-  gate(h('h2',{},'Set up the staff chat'),h('p',{class:msg?'err':'',role:'alert'},msg||'You will be the manager. Next, choose the passcode.'),
-    h('form',{onsubmit:e=>{e.preventDefault();const nm=n.value.trim();if(nm)choosePass(async p=>{gate(h('h2',{},'Setting up'),h('p',{},'One moment.'));try{await Store.setUp(nm,p);await Store.claim();claimed=true;enter()}catch(x){setupScreen(tidy(x)||'That did not work. Close the app, open it and try again.')}})}},n,h('button',{class:'pill'},'Continue')));
+  gate(h('h2',{},'Set up the staff chat'),h('p',{class:msg?'err':'',role:'alert'},msg||'You will be the manager. Next, choose the staff passcode that new staff use to join.'),
+    h('form',{onsubmit:e=>{e.preventDefault();const nm=n.value.trim();if(nm)choosePass(async p=>{gate(h('h2',{},'Setting up'),h('p',{},'One moment.'));try{await Store.setUp(nm,p);await Store.claim();claimed=true;chooseMine(enter,p)}catch(x){setupScreen(tidy(x)||'That did not work. Close the app, open it and try again.')}})}},n,h('button',{class:'pill'},'Continue')));
 }
 let prompt1=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt1=e;$('#inst').hidden=false;const b=$('#gInst');if(b)b.hidden=false});
@@ -599,7 +613,7 @@ async function enter(){
 }
 /* unread messages from a room this person can no longer see are dropped */
 const lost=new Set;setInterval(()=>{if(!on||!S.live||!S.plain||!S.rooms||!S.msgs)return;const known=new Set(S.topics.map(t=>t.id));for(const m of S.msgs){if(known.has(m.topic)){lost.delete(m.id);continue}if(lost.has(m.id)){lost.delete(m.id);burn(m.id)}else lost.add(m.id)}},30000);
-function out(){if(!on)return;on=false;locked=true;Store.forget();S.code='';S.join='';S.pass='';claimed=false;S.edit=false;S.uid=null;S.msgs=null;S.topics=null;S.plain=null;S.rooms=null;S.founder=false;S.people={};closeTopic();$('#topics').replaceChildren();$('#log').replaceChildren();$('#ppl').replaceChildren();joinScreen('You have been removed from the chat. Ask your manager if you need to be added again.')}
+function out(){if(!on)return;on=false;locked=true;Store.forget();ls.set('mine',null);S.code='';S.join='';S.pass='';claimed=false;S.edit=false;S.uid=null;S.msgs=null;S.topics=null;S.plain=null;S.rooms=null;S.founder=false;S.people={};closeTopic();$('#topics').replaceChildren();$('#log').replaceChildren();$('#ppl').replaceChildren();joinScreen('You have been removed from the chat. Ask your manager if you need to be added again.')}
 
 if(PHONE){$('#alH').hidden=$('#alG').hidden=true;navigator.clearAppBadge?.().catch(()=>{});navigator.serviceWorker?.getRegistration?.().then(g=>g?.getNotifications?.()).then(l=>l?.forEach(n=>n.close())).catch(()=>{})}
 $('#popRow').hidden=!('Notification'in window)||PHONE;$('#pop').checked=ls.get('pop',false)&&window.Notification?.permission==='granted';
