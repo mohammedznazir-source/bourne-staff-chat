@@ -38,15 +38,22 @@ service cloud.firestore {
       allow list: if member();
       allow create: if mine(id) && inc().keys().hasOnly(['name', 'code', 'at']) && str(inc().name, 1, 30) && inc().at is int
         && (exists(at('secret', 'invite'))
-          ? inc().code.matches('^[A-Z0-9]{12}$')
-            && get(at('tries', id)).data.pass == get(at('secret', 'invite')).data.pass
-            && get(at('invites', inc().code)).data.used == '' && getAfter(at('invites', inc().code)).data.used == id
-            && request.time.toMillis() - get(at('invites', inc().code)).data.at < 86400000
+          ? get(at('tries', id)).data.pass == get(at('secret', 'invite')).data.pass
+            && ((inc().code.matches('^[A-Z0-9]{4,10}$') && inc().code == get(at('join', 'code')).data.code)
+              || (inc().code.matches('^[A-Z0-9]{12}$')
+                && get(at('invites', inc().code)).data.used == '' && getAfter(at('invites', inc().code)).data.used == id
+                && request.time.toMillis() - get(at('invites', inc().code)).data.at < 86400000))
           : getAfter(at('secret', 'invite')).data.by == id && inc().code == getAfter(at('secret', 'invite')).data.code);
       allow update: if member() && mine(id) && changed().hasOnly(['name']) && str(inc().name, 1, 30);
       allow delete: if mine(id) || boss();
     }
-    // Join codes: made by a manager, good for one phone, for 24 hours.
+    // The standing join code a manager sets: 4 to 10 letters or numbers. Joining with it still needs the passcode.
+    match /join/code {
+      allow get: if boss();
+      allow create, update: if boss() && inc().keys().hasOnly(['code']) && inc().code.matches('^[A-Z0-9]{4,10}$');
+      allow delete: if boss();
+    }
+    // One-use join codes: made by a manager, good for one phone, for 24 hours.
     match /invites/{code} {
       allow get: if boss();
       allow create: if boss() && code.matches('^[A-Z0-9]{12}$') && inc().keys().hasOnly(['by', 'at', 'used'])

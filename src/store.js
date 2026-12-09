@@ -25,7 +25,7 @@ export async function setUp(name,pass){
   for(const[id,title,kind,pin]of[['general','General','chat',true],['rota','Rota and cover','cal',false],['stock','Stock and owings','box',false]])await setDoc(D('topics',id),{title,kind,pin,by:uid,at});
 }
 export async function join(code,name,pass){uid=await uidNow();
-  const t=await getDoc(D('tries',uid)),n=t.exists()?t.data().n+1:1;if(n>20)throw{code:'too-many'};await setDoc(D('tries',uid),{n,pass});const b=writeBatch(db);b.set(D('members',uid),{name,code,at:Date.now()});b.update(D('invites',code),{used:uid});await b.commit();ls.set('bsc-joined',uid);ls.del('bsc-dev');try{await deleteDoc(D('devices',uid))}catch{}}
+  const t=await getDoc(D('tries',uid)),n=t.exists()?t.data().n+1:1;if(n>20)throw{code:'too-many'};await setDoc(D('tries',uid),{n,pass});const b=writeBatch(db);b.set(D('members',uid),{name,code,at:Date.now()});if(code.length===12)b.update(D('invites',code),{used:uid});await b.commit();ls.set('bsc-joined',uid);ls.del('bsc-dev');try{await deleteDoc(D('devices',uid))}catch{}}
 const emitMsgs=f=>f([...M.values()].sort((a,b)=>a.at-b.at));
 // only messages this person has not seen yet
 function messages(){
@@ -48,6 +48,7 @@ export function listen(on){
   subs.push(onSnapshot(C('managers'),s=>on.managers(s.docs.map(d=>d.id)),fail));
   // if another phone takes over this sign-in, this one is shut out
   subs.push(onSnapshot(D('devices',uid),s=>{if(s.metadata.fromCache||s.metadata.hasPendingWrites||!s.exists())return;const d=ls.get('bsc-dev')||{};if(s.data().tok!==d.tok&&s.data().tok!==d.next)on.copy()},()=>{}));
+  subs.push(onSnapshot(D('join','code'),s=>on.join(s.exists()?String(s.data().code||''):''),()=>{}));
   subs.push(onSnapshot(D('secret','invite'),s=>{if(s.exists())on.pass(String(s.data().pass||''),s.data().by===uid)},()=>{}));
   sweep().catch(()=>{});
   return uid;
@@ -98,6 +99,8 @@ export const editTopic=(id,t)=>updateDoc(D('topics',id),t);
 export const delTopic=id=>deleteDoc(D('topics',id));
 export const setName=name=>updateDoc(D('members',uid),{name});
 export async function newInvite(old){if(old)deleteDoc(D('invites',old)).catch(()=>{});const code=newCode();await setDoc(D('invites',code),{by:uid,at:Date.now(),used:''});return code}
+export const setJoin=code=>setDoc(D('join','code'),{code});
+export const clearJoin=()=>deleteDoc(D('join','code'));
 export const watchInvite=(code,f)=>onSnapshot(D('invites',code),s=>{if(s.exists()&&s.data().used)f(s.data().used)},()=>{});
 export const setPass=pass=>updateDoc(D('secret','invite'),{pass});
 export const makeManager=id=>setDoc(D('managers',id),{at:Date.now()});
