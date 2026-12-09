@@ -9,6 +9,24 @@
 <meta name="theme-color" content="#8E1022">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bourne Chat"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>
+/* if the red start screen is still up after 15 seconds, say why instead of waiting for ever (plain old JavaScript so it runs on any phone) */
+(function(){var E=[];
+addEventListener('error',function(e){if(E.length<3)E.push((e.message||'Script error')+(e.filename?' ('+String(e.filename).split('/').pop().split('?')[0]+':'+e.lineno+')':''))});
+addEventListener('unhandledrejection',function(e){var x=e.reason;if(E.length<3)E.push('Promise: '+(x&&(x.code||x.message)||String(x)))});
+setTimeout(function(){var s=document.getElementById('splash'),g=document.getElementById('gate');if(!s||/(^| )gone( |$)/.test(s.className)||(g&&!g.hidden))return;
+var u=navigator.userAgent,m=u.match(/OS (\d+)_(\d+)/),a=u.match(/Android ([\d.]+)/),dev=m?'iPhone, iOS '+m[1]+'.'+m[2]:a?'Android '+a[1]:'';
+var st=(navigator.standalone||(matchMedia&&matchMedia('(display-mode: standalone)').matches))?'Home Screen app':'browser';
+if(/FBAN|FBAV|Instagram|Snapchat|Line\/|GSA\/|LinkedInApp|WhatsApp/.test(u))st='app browser (open it in Safari or Chrome instead)';
+s.innerHTML='';s.style.setProperty('display','grid','important');s.style.padding='32px';s.style.textAlign='center';
+function t(tag,txt,css){var n=document.createElement(tag);n.textContent=txt;if(css)n.style.cssText=css;s.appendChild(n);return n}
+t('h2','Bourne Chat could not start','margin:0;font-size:24px');
+t('p',E.length?'Something went wrong on this phone.':'It is taking too long to connect. Check the Wi-Fi or mobile data.','margin:0;font-size:17px;line-height:1.4');
+var b=t('button','Try again','font:600 17px system-ui;padding:12px 28px;border-radius:99px;border:0;background:#fff;color:#9A0F26');b.onclick=function(){location.reload()};
+t('p','If this keeps happening, send a screenshot of this screen to your manager.','margin:0;font-size:14px;opacity:.85');
+t('p',[dev,st,'v%%V%%'].concat(E).filter(Boolean).join(' · '),'margin:0;font-size:12px;opacity:.7;word-break:break-word;max-width:340px');
+},15000)})();
+</script>
 <link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <script>
 // iPhones keep the join code when the page is saved as it is, so they get no manifest; everyone else does
@@ -634,7 +652,7 @@ async function start(){
     try{state??=await within(Store.ready(),8000)}catch(x){if(ls.get('joined',null))return unlock();return gate(h('h2',{},'No connection'),h('p',{},tidy(x)||'The chat could not be reached.'),h('button',{class:'pill',type:'button',onclick:()=>location.reload()},'Try again'))}
     if(state==='in')return unlock();
     if(PHONE&&!ALONE&&!browser)return installScreen(skip);
-    try{if(!ls.get('invite','')&&!await Store.isSetUp())return setupScreen()}catch(x){return gate(h('h2',{},'No connection'),h('p',{},tidy(x)||'The chat could not be reached.'),h('button',{class:'pill',type:'button',onclick:()=>location.reload()},'Try again'))}
+    try{if(!ls.get('invite','')&&!await within(Store.isSetUp(),10000))return setupScreen()}catch(x){return gate(h('h2',{},'No connection'),h('p',{},tidy(x)||'The chat could not be reached.'),h('button',{class:'pill',type:'button',onclick:()=>location.reload()},'Try again'))}
     joinScreen();
   }
   begin(false);
