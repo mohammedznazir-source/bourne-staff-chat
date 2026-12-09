@@ -1,4 +1,4 @@
-# Publishes public/ to https://bourne-staff-chat.web.app/ on every push to main.
+# Publishes public/ to https://drug-order-check.firebaseapp.com/ (and closed/ to the old default site) on every push to main.
 # Signs in to Google with GitHub's own short-lived token (no saved passwords or keys); only this repository is allowed.
 name: Publish
 on:

@@ -1,7 +1,7 @@
 """Build the app: npm install, then: python3 build.py 1.0.1
 Folds the images and QR library into src/app.html -> public/index.html, bundles src/store.js -> public/store.js,
 copies web/ (service worker, manifest, icons) into public/, and writes public/version.txt, which tells phones
-that a new version is ready. Pushing to main publishes public/ to https://bourne-staff-chat.web.app/"""
+that a new version is ready. Pushing to main publishes public/ to https://drug-order-check.firebaseapp.com/"""
 import base64, subprocess, sys, pathlib, shutil
 here = pathlib.Path(__file__).parent
 V = sys.argv[1] if len(sys.argv) > 1 else sys.exit('Give a new version number, e.g. python3 build.py 1.0.1')

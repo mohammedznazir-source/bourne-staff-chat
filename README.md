@@ -1,7 +1,8 @@
 # Bourne staff chat
 
 Installable staff chat for Bourne Pharmacy, with a Chat page and a Settings page.
-Live at https://bourne-staff-chat.web.app/ (Firebase Hosting).
+Live at https://drug-order-check.firebaseapp.com/ (Firebase Hosting site `drug-order-check`). The project's default
+site and the old GitHub Pages address only show a "no longer in use" page.
 
 Messages are kept in the Firebase project `bourne-staff-chat` (Firestore, London), never in this repository.
 Join codes and the staff passcode are only in the database. Managers can set a standing join code, and make one-off QR codes
