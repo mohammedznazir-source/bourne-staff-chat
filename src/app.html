@@ -158,7 +158,7 @@ h1{margin:0;font-size:34px;font-weight:700;letter-spacing:-.6px;line-height:1.1}
 <h2 class="gh">This device</h2>
 <div class="grp"><button class="rw act" id="inst" type="button" hidden><span>Install the app</span></button><button class="rw act" id="myPass" type="button"><span>Change my passcode<small>The 6 numbers that open the app on this phone</small></span></button><button class="rw act" id="lockNow" type="button"><span>Lock now</span></button></div>
 <h2 class="gh" id="pplH" hidden>In the chat</h2><div class="grp" id="ppl" hidden></div>
-<div id="own" hidden style="display:flex;flex-direction:column;gap:16px"><h2 class="gh">Manager</h2><div class="grp"><button class="rw act" id="chPass" type="button"><span>Change the staff passcode</span></button><button class="rw act" id="clear" type="button"><span>Delete old saved chats<small>From before messages disappeared</small></span></button></div></div>
+<div id="own" hidden style="display:flex;flex-direction:column;gap:16px"><h2 class="gh">Manager</h2><div class="grp"><button class="rw act" id="addOne" type="button"><span>Add a staff member<small>Makes a QR code just for them. It works once, on one phone, for 24 hours.</small></span></button><button class="rw act" id="chPass" type="button"><span>Change the staff passcode</span></button><button class="rw act" id="clear" type="button"><span>Delete old saved chats<small>From before messages disappeared</small></span></button></div></div>
 </div></section>
 </div>
 <nav id="dock" aria-label="Main">
@@ -242,7 +242,7 @@ dialog{border:0;padding:0;color:var(--ink);background:none;max-width:none;max-he
 </style>
 <div id="peek" hidden aria-live="assertive"><div><b></b><p></p></div></div>
 <dialog id="sheet" aria-labelledby="sht"></dialog>
-<dialog id="full" aria-label="QR code, full screen"><p>Scan to join the staff chat</p><div class="w"></div><button class="pill" style="background:#fff;color:#8E1022" type="button">Done</button></dialog>
+<dialog id="full" aria-label="QR code, full screen"><p>Scan to join the staff chat</p><div class="w"></div><small id="fullNote" hidden style="font-size:15px;text-align:center;max-width:320px;opacity:.9"></small><div style="display:flex;gap:10px"><button class="pill" id="fullSend" hidden style="background:#ffffff26;color:#fff" type="button">Send link</button><button class="pill" id="fullDone" style="background:#fff;color:#8E1022" type="button">Done</button></div></dialog>
 <div id="toast" role="status"></div><div class="sr" id="say" aria-live="polite"></div>
 
 <script>%%QRLIB%%</script>
@@ -446,7 +446,7 @@ function qrSvg(url){
 }
 function paintQr(){
   if(S.join)S.code=S.join;$('#qrNote').textContent=S.join?'':'Works once, on one phone, for 24 hours.';
-  if(!S.code)return;S.url=HOME+'#'+S.code;$('#code').innerHTML=$('#full .w').innerHTML=qrSvg(S.url);$('#link').textContent=S.code.match(/.{1,4}/g).join('-');
+  if(!S.code)return;S.url=HOME+'#'+S.code;$('#code').innerHTML=qrSvg(S.url);if(!one)$('#full .w').innerHTML=$('#code').innerHTML;$('#link').textContent=S.code.match(/.{1,4}/g).join('-');
 }
 let offInv=null,making=false;
 async function invite(replace){
@@ -488,7 +488,26 @@ $('#txt').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMe
 $('#rep .x').onclick=()=>{S.rep=null;$('#rep').hidden=true};$('#q').oninput=e=>{S.q=e.target.value.trim();paintTopics()};
 $('#meForm').onsubmit=saveName;$('#myName').onblur=()=>saveName();$('#snd').checked=ls.get('snd',true);$('#snd').onchange=e=>{ls.set('snd',e.target.checked);wake();ping()};
 $('#sheet').onclick=e=>{if(e.target===e.currentTarget){const r=e.currentTarget.getBoundingClientRect();if(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right)done()}};
-$('#bigQr').onclick=()=>S.url&&$('#full').showModal();$('#full button').onclick=()=>$('#full').close();
+$('#bigQr').onclick=()=>S.url&&$('#full').showModal();$('#fullDone').onclick=()=>$('#full').close();
+/* a QR code for one new member of staff: works once, on one phone, for 24 hours */
+let one=null;
+function addStaff(){
+  const i=h('input',{id:'oneName',maxlength:'30',autocomplete:'off',placeholder:'Their name'});
+  sheet('Add a staff member',h('form',{onsubmit:async e=>{e.preventDefault();const nm=i.value.trim().slice(0,30);done();
+      try{const c=await Store.newInvite(null);showOne(c,nm)}catch(x){toast(tidy(x)||'Could not make a code. Try again.')}}},
+    h('label',{class:'fld'},'Their name (they can change it)',i),h('button',{class:'pill red'},'Make their QR code')));
+}
+function showOne(c,nm){
+  const f=$('#full'),url=HOME+'#'+c+(nm?'~'+encodeURIComponent(nm):'');one?.off?.();
+  one={c,url,nm,off:Store.watchInvite(c,id=>{toast(name(id)+' has joined.');if(f.open&&one?.c===c)f.close()})};
+  f.querySelector('p').textContent=nm?'Scan to join, '+nm:'Scan to join the staff chat';f.querySelector('.w').innerHTML=qrSvg(url);
+  $('#fullNote').hidden=false;$('#fullNote').textContent='Just for one person. Works once, on one phone, for 24 hours. Join code '+c.match(/.{1,4}/g).join('-');
+  $('#fullSend').hidden=false;if(!f.open)f.showModal();
+}
+$('#full').addEventListener('close',()=>{if(!one)return;one.off?.();one=null;$('#full p').textContent='Scan to join the staff chat';$('#fullNote').hidden=$('#fullSend').hidden=true;paintQr()});
+$('#fullSend').onclick=()=>{if(!one)return;const t='Join the Bourne staff chat on your phone. This link is just for you and works once, for 24 hours:';
+  if(navigator.share)navigator.share({text:t,url:one.url}).catch(()=>{});else navigator.clipboard.writeText(t+' '+one.url).then(()=>toast('Link copied'),()=>toast('Could not copy the link.'))};
+$('#addOne').onclick=addStaff;
 $('#copy').onclick=()=>{if(!S.url)return;const t=S.join?'Join the Bourne staff chat on your phone:':'Join the Bourne staff chat on your phone. This link works once, for 24 hours:';if(navigator.share)navigator.share({text:t,url:S.url}).catch(()=>{});else navigator.clipboard.writeText(t+' '+S.url).then(()=>toast('Link copied'),()=>toast('Could not copy the link.'))};
 function joinSheet(){
   const i=h('input',{id:'jSet',maxlength:'10',value:S.join||'',autocomplete:'off',autocapitalize:'characters',spellcheck:'false'});
@@ -583,7 +602,7 @@ addEventListener('pagehide',leave);addEventListener('blur',()=>{if(!PHONE)leave(
 async function fresh(){try{const t=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(t&&t!==V&&t.length<30&&sessionStorage.getItem('bsc-v')!==t&&!$('#txt').value){sessionStorage.setItem('bsc-v',t);location.reload()}}catch{}}
 
 function joinScreen(msg){
-  const saved=clean(ls.get('invite','')),n=h('input',{id:'jName',maxlength:'30',required:true,placeholder:'Your name',autocomplete:'off','aria-label':'Your name'}),c=h('input',{id:'jCode',maxlength:'20',placeholder:'Join code',autocomplete:'off',autocapitalize:'characters','aria-label':'Join code'});
+  const saved=clean(ls.get('invite','')),n=h('input',{id:'jName',maxlength:'30',required:true,placeholder:'Your name',autocomplete:'off','aria-label':'Your name',value:saved?ls.get('invName',''):''}),c=h('input',{id:'jCode',maxlength:'20',placeholder:'Join code',autocomplete:'off',autocapitalize:'characters','aria-label':'Join code'});
   gate(h('h2',{},'Join the staff chat'),h('p',{class:msg?'err':'',role:'alert'},msg||(saved?'Type your name so the team knows it is you.':'Ask your manager to show you a QR code to scan, or type the join code under it.')),
     h('form',{onsubmit:e=>{e.preventDefault();const code=saved||clean(c.value),nm=n.value.trim();if(!nm)return;if(code.length<4)return joinScreen('Type the join code.');
       keypad('Enter the staff passcode','Ask your manager if you do not have it.',async p=>{if(await isWipe(p)){wipe(true);return}try{await Store.join(code,nm,p);await Store.claim();claimed=true;ls.set('invite','');ls.set('gone',null);padKey=null;chooseMine(enter,p)}catch(x){const t=tidy(x);if(t)return t;if(x?.code==='too-many'){padKey=null;joinScreen('Too many tries. Ask your manager for help.');return}return'The join code or passcode is wrong.'}},
@@ -644,9 +663,9 @@ if(window.visualViewport&&PHONE){const vv=visualViewport,a=$('#app');let was='',
   const soon=()=>{due||=requestAnimationFrame(fit)};vv.addEventListener('resize',soon);vv.addEventListener('scroll',soon)}
 
 async function start(){
-  const c=clean(decodeURIComponent(location.hash.slice(1)));hashCode=c;const gone=ls.get('gone',null);
+  let raw='';try{raw=decodeURIComponent(location.hash.slice(1))}catch{}const[cp,np]=raw.split('~');const c=clean(cp);hashCode=c;const gone=ls.get('gone',null);
   if(gone&&!c){document.title='Removed';for(const q of['#gate','#app','#splash'])$(q).remove();document.body.append(h('div',{style:'position:fixed;inset:0;background:#fff;color:#444;display:grid;place-content:center;text-align:center;padding:32px;font-size:17px'},str(gone.why)||'This app has been removed.'));return}
-  if(c.length>=4&&c.length<=40){ls.set('invite',c);if(!IOS||ALONE)history.replaceState(null,'',location.pathname)}
+  if(c.length>=4&&c.length<=40){ls.set('invite',c);ls.set('invName',str(np||'').trim().slice(0,30));if(!IOS||ALONE)history.replaceState(null,'',location.pathname)}
   const skip=()=>begin(true);let state;
   async function begin(browser){
     try{state??=await within(Store.ready(),8000)}catch(x){if(ls.get('joined',null))return unlock();return gate(h('h2',{},'No connection'),h('p',{},tidy(x)||'The chat could not be reached.'),h('button',{class:'pill',type:'button',onclick:()=>location.reload()},'Try again'))}
